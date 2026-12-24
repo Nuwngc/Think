@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Game booth tim mạch</title>
-<meta name="claude:search" content="Bản chơi thử hai mini game cho quầy booth sự kiện y tế: lái ống thông trong mạch máu rồi bung stent, và chạm nhanh vào người có dấu hiệu đột quỵ. Có form nhận quà, màn hình lớn với bảng xếp hạng và bảng cấu hình. Hình minh họa mạch máu đỏ hồng, khu nhà nhiều cửa sổ.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<title>Game booth đột quỵ</title>
+<meta name="claude:search" content="Bản chơi thử hai mini game cho quầy booth sự kiện của S.I.S Cần Thơ: lái ống thông trong mạch máu rồi bung stent, và chạm nhanh vào người có dấu hiệu đột quỵ. Có form nhận quà, màn hình lớn với bảng xếp hạng và bảng cấu hình. Hình minh họa mạch máu đỏ hồng, tòa nhà bệnh viện với tháp gạch đỏ, sàn trắng, mái sảnh đỏ.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Dancing+Script:wght@700&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light;--main:#c8102e;--ink:#14284b;--soft:#4c5a75;--sun:#ffc72c;--paper:#fff;--rose:#f8b9ad;--ok:#0f8a5f;
+:root{color-scheme:light;--main:#dc2546;--ink:#12233f;--soft:#4c5a75;--teal:#0b7a8d;--sis:#ee3b55;--sun:#ffc72c;--paper:#fff;--rose:#f8b9ad;--ok:#0f8a5f;
  --t:'Baloo 2','Be Vietnam Pro',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -42,6 +42,15 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-acti
 .pick span{font-size:.93rem;color:var(--soft)}
 .tools{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px}
 
+/* thương hiệu */
+.brand{display:flex;align-items:center;gap:14px}.brand .sis{width:74px;height:auto;flex:none}
+.brand p{border-left:2px solid #d5dbe6;padding-left:14px;line-height:1.2}.brand span{display:block;font-size:.95rem;color:var(--soft)}.brand b{font:700 1.45rem/1.25 'Be Vietnam Pro',sans-serif}
+.slogan{font:700 clamp(1.45rem,6.2vw,1.9rem)/1.3 'Dancing Script',cursive;color:var(--main);margin-top:4px}
+.foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;border-top:1px solid #dde2eb;padding-top:10px;font-size:.95rem}.foot .sis{width:36px;height:auto}.foot a{color:var(--teal);font-weight:700;text-decoration:none;padding:10px 4px}
+.bug{position:absolute;z-index:1;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);display:flex;align-items:center;gap:7px;background:#fff;border-radius:12px;padding:4px 11px 4px 8px;font-size:.88rem;pointer-events:none}.bug .sis{width:30px;height:auto}
+.town~.bug{display:none}
+.bang{position:absolute;right:3vw;bottom:calc(var(--d)*.3);height:calc(var(--d)*1.12);pointer-events:none}
+
 /* trong game */
 .hud{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px auto;display:flex;align-items:center;gap:10px;pointer-events:none}
 .hud>div{background:#fff;border-radius:14px;padding:4px 14px;font:800 1.35rem/1.5 var(--t);font-variant-numeric:tabular-nums}
@@ -54,22 +63,48 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-acti
 .pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.5)}}
 
-/* khu nhà */
-.town{position:absolute;inset:0;background:linear-gradient(#7cc7ec,#cfeefa 46%);display:grid;justify-items:center;align-items:end}
-.town::before{content:'';position:absolute;inset:auto 0 0;height:9%;background:#5d6b82;border-top:10px solid #d9dfe8}
-.house{position:relative;width:min(94vw,560px);height:calc(100% - 84px - 4%);margin-bottom:4vh;background:linear-gradient(90deg,#ffd877 88%,#eebb4b 88%);border-radius:14px 14px 0 0;padding:34px clamp(12px,4vw,34px) 26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(12px,2.4vh,26px) clamp(12px,4vw,34px)}
-.house::before{content:'';position:absolute;inset:0 -8px auto;height:18px;background:#d9573f;border-radius:10px}
-.win{position:relative;border-radius:14px 14px 4px 4px;background:linear-gradient(#24496f,#376a93);border:6px solid #fff;border-bottom-width:12px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.win svg{position:absolute;inset:auto 0 0;width:100%;height:100%;transform:translateY(105%);transition:transform .2s cubic-bezier(.2,1.3,.5,1)}
-.win.in svg{transform:none}
-.win em{position:absolute;inset:auto 0 0;padding:5px 4px;background:var(--ok);color:#fff;font:700 clamp(.9rem,3.8vw,1.15rem)/1.2 var(--t);text-align:center}
-.win.bad em{background:var(--ink)}.win.good{border-color:var(--sun)}
-@media(orientation:landscape){.house{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:min(92vw,900px)}
+/* khu phố */
+.town{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:linear-gradient(#58b7e8,#c9ecfa 62%);display:grid;justify-items:center;align-items:end;--d:clamp(64px,11vh,104px)}
+.canh{position:absolute;inset:0 0 calc(var(--d) - 12px);width:100%;height:calc(100% - var(--d) + 12px)}
+.duong{position:absolute;inset:auto 0 0;height:var(--d);background:linear-gradient(#f0e2cd 0 16%,#cbb79b 16% 22%,#56627a 22%)}
+.duong::after{content:'';position:absolute;inset:auto 0 18%;height:5px;background:repeating-linear-gradient(90deg,#fff 0 44px,transparent 44px 84px)}
+/* tòa nhà vẽ theo phối cảnh Bệnh viện S.I.S Cần Thơ: tháp gạch đỏ, giàn mái có chữ, dải lam đen, sàn trắng, dây leo, mái sảnh đỏ */
+.house{position:relative;width:min(96vw,600px);height:calc(100% - var(--d) - max(66px,env(safe-area-inset-top)) + 10px);margin-bottom:calc(var(--d) - 10px);display:grid;grid-template-columns:clamp(46px,12.5vw,104px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+.tru{position:relative;grid-row:1/4;margin-top:clamp(2px,.6vh,8px);display:flex;flex-direction:column;align-items:center;gap:1.6vh;padding-top:clamp(12px,2.4vh,26px);border-top:7px solid #eef2f6;background:linear-gradient(90deg,transparent 88%,rgb(18 35 63/.22) 88%),repeating-linear-gradient(transparent 0 7px,rgb(120 14 34/.26) 7px 8.5px),repeating-linear-gradient(90deg,transparent 0 17px,rgb(120 14 34/.16) 17px 18.5px),#dd4453}
+.tru .sis{width:74%;height:auto;margin-right:8%}
+.gian{position:relative;height:clamp(40px,7vh,68px);padding:0 2% 0 0}
+.gian::before{content:'';position:absolute;inset:auto 0 0;height:46%;background:repeating-linear-gradient(90deg,#c3ccd8 0 10px,transparent 10px 25%),linear-gradient(90deg,transparent 62%,#6b7688 62%)}
+.gian::after{content:'';position:absolute;inset:auto -7px 38%;left:0;height:10px;background:linear-gradient(#f7f9fb 60%,#aeb9c8 60%)}
+.gian svg{position:absolute;left:3%;bottom:calc(38% + 8px);width:94%;height:auto;max-height:54%}
+.khoi{position:relative;min-height:0;border-top:7px solid #f7f9fb;background:linear-gradient(90deg,transparent 97%,rgb(18 35 63/.25) 97%),repeating-linear-gradient(90deg,#2b3444 0 5px,#7f8a9b 5px 9px) 0 0/100% clamp(14px,2.6vh,26px) no-repeat,#77818f;padding:calc(clamp(14px,2.6vh,26px) + 1vh) clamp(9px,2.6vw,26px) 0 clamp(7px,1.8vw,18px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:0 clamp(5px,1.4vw,12px)}
+.o{position:relative;display:grid;padding-bottom:clamp(13px,2.3vh,22px)}
+.o::after{content:'';position:absolute;inset:auto calc(clamp(5px,1.4vw,12px)*-.5 - 1px) clamp(2px,.6vh,6px);height:clamp(10px,1.7vh,16px);background:linear-gradient(#fff 68%,#b9c3d0 68%)}
+.sanh{position:relative;height:clamp(52px,9.4vh,92px);background:repeating-linear-gradient(90deg,#4f7088 0 15px,#5d8099 15px 17px)}
+.sanh::before{content:'';position:absolute;inset:clamp(8px,1.6vh,15px) 0 0;background:linear-gradient(#e8232f,#e8232f) 0 0/clamp(7px,1.4vw,14px) 100% no-repeat,linear-gradient(#e8232f 0 clamp(8px,1.5vh,14px),rgb(18 35 63/.35) clamp(8px,1.5vh,14px) calc(clamp(8px,1.5vh,14px) + 4px),#7b4a35 0)}
+.sanh svg{position:absolute;bottom:0;left:clamp(7px,1.4vw,14px);height:calc(100% - clamp(16px,3.1vh,29px));width:auto}
+.leo{position:absolute;z-index:1;left:0;bottom:-9px;width:100%;height:clamp(15px,2.6vh,24px);pointer-events:none}
+.thap{display:none;position:absolute;right:1.5vw;bottom:calc(var(--d) - 10px);width:18vw;height:calc((100% - var(--d))*.8)}
+.cau{position:absolute;bottom:calc(var(--d) - 14px);height:clamp(80px,17vh,170px);pointer-events:none}
+.win{position:relative;border:4px solid #3a4557;border-radius:3px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:inset 0 8px 0 rgb(20 40 75/.12)}
+.win svg{position:absolute;inset:0;width:100%;height:100%}
+.ai{position:absolute;inset:0;transform:translateY(106%);transition:transform .22s cubic-bezier(.2,1.3,.5,1)}
+.win.in .ai{transform:none}
+.vay{transform-box:fill-box;transform-origin:70% 100%;animation:vay .45s ease-in-out infinite alternate}
+@keyframes vay{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+.win em{position:absolute;z-index:1;left:50%;top:7px;translate:-50% 0;width:max-content;max-width:96%;padding:4px 14px;border-radius:12px;background:var(--ok);color:#fff;font:700 clamp(.95rem,3.9vw,1.2rem)/1.25 var(--t);text-align:center;animation:pop .25s cubic-bezier(.2,1.6,.4,1)}
+.win.bad em{background:var(--ink)}.win.good{border-color:var(--ok)}.win.bad{border-color:var(--ink)}
+.xe{position:absolute;left:4vw;bottom:calc(var(--d)*.1);height:calc(var(--d)*.86);pointer-events:none}
+.xe.chay{animation:xe .5s ease-out}.xe.chay .den{animation:den .17s steps(2) 5}
+@keyframes xe{30%{transform:translate(16px,-9px) rotate(-3deg)}60%{transform:translate(26px,0)}}
+@keyframes den{50%{fill:#ff2f4b}}
+.anh{position:relative;display:block;aspect-ratio:1;border-radius:14px;overflow:hidden}
+.anh svg,.pick .anh svg{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+@media(orientation:landscape){.town{justify-items:start}.thap{display:block}.sanh svg{left:50%;translate:-50% 0}.house{width:76vw;margin-left:2.5vw}.khoi{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
  .sheet{inset:0 0 0 auto;width:min(50%,560px);border-radius:28px 0 0 28px;align-content:center;padding-inline:clamp(20px,4vw,48px)}}
 
 .signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
 .signs li{list-style:none;font:700 1.02rem/1.2 var(--t)}
-.signs svg{display:block;width:100%;aspect-ratio:1;background:#376a93;border-radius:14px;margin-bottom:6px}
+.signs .anh{margin-bottom:6px}
 .how{display:grid;gap:12px}.how li{list-style:none;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;font-size:1.05rem}
 .how svg{width:64px;height:64px}
 .stars{display:flex;gap:8px;justify-content:center}.stars svg{width:62px;height:62px}
@@ -97,14 +132,14 @@ fieldset{border:0;margin:0;padding:0}.chips{display:flex;flex-wrap:wrap;gap:8px;
 
 /* màn hình lớn */
 .big{position:absolute;inset:0;display:grid;grid-template-columns:1fr minmax(320px,44%)}
-.big aside{grid-column:2;background:#fff;padding:3vh 3vw;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:2.4vh;overflow:auto;position:relative}
-.big h1{font-size:clamp(2rem,4vw,4.6rem)}
+.big .hl{white-space:nowrap}.big aside{grid-column:2;background:#fff;padding:3vh 3vw;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:2.4vh;overflow:auto;position:relative}
+.big h1{font-size:clamp(1.9rem,3.7vw,4.2rem)}.big .brand{margin-bottom:2vh}.big .brand .sis{width:clamp(74px,8vw,170px)}.big .brand span{font-size:clamp(.95rem,1.3vw,1.6rem)}.big .brand b{font-size:clamp(1.4rem,2.5vw,3rem)}.big .slogan{font-size:clamp(1.4rem,2.5vw,3rem)}.hl{color:var(--teal);font-size:clamp(1.1rem,1.5vw,1.8rem);margin-right:12px}
 .big .scan{display:grid;grid-template-columns:minmax(100px,26%) 1fr;gap:2vw;align-items:center;font:700 clamp(1.1rem,1.9vw,2.2rem)/1.25 var(--t)}
-.big ol{list-style:none;margin:0;padding:0;font-size:clamp(1rem,1.5vw,1.8rem)}
+.big ol{overflow:hidden;min-height:0;list-style:none;margin:0;padding:0;font-size:clamp(1rem,1.5vw,1.8rem)}
 .big li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;padding:.32em .7em;border-radius:12px;font-variant-numeric:tabular-nums}
 .big li b{font:800 1.15em/1.4 var(--t)}.big li:nth-child(1){background:var(--sun)}.big li:nth-child(2),.big li:nth-child(3){background:#ffe7e1}
 @media(max-width:700px){.big{grid-template-columns:1fr;grid-template-rows:34% 1fr}.big aside{grid-column:1;grid-row:2}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}.win svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.pop,.vay,.win em,.xe.chay,.xe.chay .den{animation:none}.ai{transition:none}}
 </style>
 </head>
 <body>
@@ -119,12 +154,18 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const INK = '#14284b';
+const INK = '#12233f';
+/* Biểu tượng S.I.S: chép nguyên nét từ file gốc "logo sis.ai". Không vẽ lại, không đổi tỉ lệ. */
+const SIS = 'M50.4 107.3 C50.4 107.3 27.7 112 17 84.3 10.3 66.8 23.5 48.1 34.1 36.9 17.7 28.4 5.7 26.3 5.7 26.3 4.7 37 0 79 30.4 123.3 36.4 132.2 42.2 140.9 50.2 146 69.4 158.4 91.1 147.2 90.4 127.3 89.4 100.7 50.4 107.3 50.4 107.3 M65.2 96.6 C65.2 96.6 87.9 92 98.6 119.6 105.4 137.2 94.4 156 71.5 162 87.9 170.4 109.9 177.6 109.9 177.6 110.9 166.9 115.6 124.9 85.2 80.6 79.2 71.8 73.4 63 65.4 57.9 46.2 45.6 24.5 56.8 25.2 76.6 26.2 103.3 65.2 96.6 65.2 96.6 M195.4 107.3 C195.4 107.3 218 112 228.7 84.3 235.5 66.8 222.2 48.1 211.7 36.9 228.1 28.4 240 26.3 240 26.3 241 37 245.7 79 215.4 123.3 209.3 132.2 203.5 140.9 195.6 146 176.4 158.4 154.6 147.2 155.4 127.3 156.4 100.7 195.4 107.3 195.4 107.3 M180.5 96.6 C180.5 96.6 157.8 92 147.2 119.6 140.4 137.2 151.4 156 174.3 162 157.8 170.4 135.8 177.6 135.8 177.6 134.8 166.9 130.2 124.9 160.5 80.6 166.6 71.8 172.4 63 180.3 57.9 199.5 45.6 221.3 56.8 220.5 76.6 219.5 103.3 180.5 96.6 180.5 96.6 M108.1 46.8 C110.6 41.5 115.9 37.7 122.2 37.7 128.5 37.7 133.9 41.5 136.4 46.8 140.6 42.9 143.2 37.4 143.2 31.3 143.2 19.7 133.8 10.3 122.2 10.3 110.6 10.3 101.2 19.7 101.2 31.3 101.2 37.4 103.9 42.9 108.1 46.8 M120.5 10.5 119.9 0.5 C119.9 0.5 117.9 0.7 115.6 1 111.4 1.9 107.5 3.7 104.1 6.2 L109.8 14.5 C110.9 13.7 112.1 13 113.3 12.4 H113.3 L110.7 5.9 113.8 4.6 116.5 11.2 C117.8 10.9 119.1 10.6 120.5 10.5 M107.5 16.5 100.6 9.2 C100.6 9.2 99.2 10.6 97.7 12.3 95 15.8 93.2 19.6 92.2 23.7 L101.9 26.5 C102.2 25.1 102.7 23.8 103.3 22.5 V22.5 L97.1 19.2 98.6 16.3 104.9 19.6 C105.7 18.5 106.5 17.4 107.5 16.5 M101.4 29.4 91.5 28.2 C91.5 28.2 91.3 30.2 91.2 32.5 91.4 36.9 92.5 41 94.3 44.8 L103.5 40.7 C102.9 39.4 102.4 38.1 102.1 36.8 L95.2 38.2 94.5 34.9 101.5 33.5 C101.3 32.1 101.3 30.8 101.4 29.4 M141.1 40.2 150.1 44.7 C150.1 44.7 150.9 42.9 151.7 40.8 153.1 36.6 153.5 32.4 153 28.2 L143 28.9 C143.1 30.3 143.2 31.7 143 33.1 V33.1 L150 34.1 149.5 37.4 142.5 36.4 C142.1 37.7 141.7 39 141.1 40.2 M142.4 26 152.2 23.7 C152.2 23.7 151.7 21.8 150.9 19.6 149.3 15.5 146.8 12 143.8 9.1 L136.6 16.1 C137.6 17.1 138.5 18.1 139.3 19.3 L145.3 15.6 147 18.4 141 22.2 C141.6 23.4 142.1 24.7 142.4 26 M134.3 14.3 140.3 6.2 C140.3 6.2 138.7 5.1 136.6 3.9 132.8 1.8 128.7 0.7 124.5 0.4 L123.5 10.5 C124.8 10.5 126.2 10.8 127.6 11.1 L129.8 4.4 133 5.5 130.7 12.2 H130.7 C132 12.8 133.2 13.5 134.3 14.3 M138.8 43.4 C138.1 44.5 137.2 45.5 136.2 46.4 137.3 48.5 137.9 50.9 137.9 53.4 137.9 55.2 137.5 56.9 137 58.5 137.3 58.4 137.6 58.2 137.9 58.1 141.8 55.8 145 52.8 147.5 49.3ZM105.6 43.4 C106.4 44.5 107.3 45.5 108.3 46.4 107.2 48.5 106.6 50.9 106.6 53.4 106.6 55.2 106.9 56.9 107.5 58.5 107.2 58.4 106.9 58.2 106.6 58.1 102.7 55.8 99.4 52.8 96.9 49.3Z';
+const bieuTuong = (mau = '#ee3b55') => `<svg class="sis" viewBox="0 0 247 179" role="img" aria-label="Logo S.I.S"><path fill="${mau}" d="${SIS}"/></svg>`;
+const anhSis = new Image(); anhSis.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="494" height="358" viewBox="0 0 247 179"><path fill="#ee3b55" d="${SIS}"/></svg>`);
+const thuongHieu = () => `<div class="brand">${bieuTuong()}<p><span>Bệnh viện Đa khoa Quốc tế</span><b>S.I.S Cần Thơ</b></p></div>`;
+const chanTrang = () => `<div class="foot">${bieuTuong()}<b>S.I.S Cần Thơ</b>${cfg.hotline ? `<a href="tel:${esc(cfg.hotline.replace(/\D/g, ''))}">Hotline ${esc(cfg.hotline)}</a>` : ''}</div>`;
 
 /* ================= CẤU HÌNH (bản thật: tab CauHinh trong Google Sheet) ================= */
 const NHOM = {
   doanhnhan: { ten: 'Doanh nhân', hoi: 'Anh/chị quan tâm điều gì?', chon: ['Tầm soát cho bản thân', 'Khám sức khỏe cho công ty', 'Tầm soát cho người thân'],
-    ket: 'Bận đến mấy cũng dành một buổi cho trái tim mình nhé!', truong: { ten: 2, nam: 1, sdt: 2, mail: 1, dc: 0, cty: 2 }, kho: 1 },
+    ket: 'Bận đến mấy cũng dành một buổi khám cho mình nhé!', truong: { ten: 2, nam: 1, sdt: 2, mail: 1, dc: 0, cty: 2 }, kho: 1 },
   congdong: { ten: 'Cộng đồng', hoi: 'Cô chú, anh chị muốn tầm soát cho ai?', chon: ['Bản thân', 'Cha mẹ', 'Cả gia đình', 'Chưa có nhu cầu'],
     ket: 'Thấy người thân méo miệng, yếu tay, nói khó: gọi 115 ngay.', truong: { ten: 2, nam: 2, sdt: 2, mail: 0, dc: 1, cty: 0 }, kho: .8 },
   hssv: { ten: 'Học sinh, sinh viên', hoi: 'Bạn sẽ kể điều vừa học cho ai?', chon: ['Ông bà, cha mẹ', 'Bạn bè', 'Cả lớp'],
@@ -134,10 +175,11 @@ const NHOM = {
 };
 const TRUONG = { ten: 'Họ và tên', nam: 'Năm sinh', sdt: 'Số điện thoại', mail: 'Email', dc: 'Địa chỉ', cty: 'Công ty / đơn vị' };
 const MACDINH = { suKien: 'Hội nghị mẫu', nhom: 'congdong', game: 'cahai', truong: { ...NHOM.congdong.truong }, may: 'dienthoai',
-  qua: 'Quà tặng tại quầy', dieuKien: 1, zalo: '', fanpage: '', theo: 1, mau: '#c8102e' };
+  qua: 'Quà tặng tại quầy', dieuKien: 1, zalo: '', fanpage: '', theo: 1, mau: '#dc2546', slogan: 'Cứu tinh cho bệnh nhân đột quỵ', hotline: '1800 1115' };
 let cfg = { ...MACDINH };
 try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem('booth-cfg') || '{}') }; } catch {}
 if (!NHOM[cfg.nhom]) cfg.nhom = 'congdong';
+if (cfg.mau === '#c8102e') cfg.mau = MACDINH.mau; // màu tạm của bản thử đầu tiên
 const luu = () => { try { localStorage.setItem('booth-cfg', JSON.stringify(cfg)); } catch {} document.documentElement.style.setProperty('--main', cfg.mau); };
 luu();
 const dongGhi = []; // các dòng khách vừa nhập trong lần thử này (không lưu đi đâu)
@@ -156,7 +198,7 @@ const vui = () => [523, 659, 784, 1047].forEach((f, i) => keu(f, .2, i * .1));
 const rung = (ms) => { try { navigator.vibrate?.(ms); } catch {} };
 
 /* ================= GAME 1: ĐẶT STENT ================= */
-const TAC = [950, 2050, 3250], TIM = 3900, GIO = 60;
+const TAC = [950, 2050, 3250], DICH = 3900, GIO = 60;
 const VUNG = [.7, .9], DEP = [.76, .86];
 let S, mode = 'demo'; // demo | play | off
 function vanMoi(kho = 1) {
@@ -172,7 +214,7 @@ function vanMoi(kho = 1) {
 }
 const em = (d, r) => Math.exp(-((d / r) ** 2));
 function tam(y) {
-  let a = clamp(y / 260, 0, 1) * clamp((TIM - y) / 400, 0, 1);
+  let a = clamp(y / 260, 0, 1) * clamp((DICH - y) / 400, 0, 1);
   for (const L of TAC) a *= clamp((Math.abs(y - L) - 60) / 190, 0, 1);
   return a * (92 * Math.sin(y * .0062 + S.p1) + 34 * Math.sin(y * .0145 + S.p2));
 }
@@ -188,7 +230,7 @@ function buoc(dt) {
   for (const b of S.bay) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 500 * dt; }
   S.bay = S.bay.filter((b) => b.t < 1.4);
   S.buom = Math.max(0, S.buom - dt);
-  if (S.xong) { S.xong += dt; S.v *= .9; S.y = Math.min(TIM - 90, S.y + 120 * dt); if (S.xong > 2.4) ketThucStent(); return; }
+  if (S.xong) { S.xong += dt; S.v *= .9; S.y = Math.min(DICH - 90, S.y + 120 * dt); if (S.xong > 2.4) ketThucStent(); return; }
   if (!tuDong) { S.t -= dt; if (S.t <= 0) { S.t = 0; return ketThucStent(); } }
   if (L !== undefined && S.y >= L - 34) { // tới chỗ tắc: bung stent
     S.y = L - 34; S.v = 0; S.tx = 0; S.x += (0 - S.x) * Math.min(1, dt * 8);
@@ -224,7 +266,7 @@ function buoc(dt) {
   S.v += (nhanh - S.v) * Math.min(1, dt * 6); S.y += S.v * dt;
   for (const h of S.hc) if (!h.an && Math.hypot(S.x - (tam(h.y) + h.o), S.y - h.y) < 25) { h.an = true; if (!tuDong) { S.diem += 10; keu(700 + (S.diem % 100) * 4, .08); } }
   S.vet.push([S.x, S.y]); if (S.vet.length > 400) S.vet.shift();
-  if (S.y >= TIM - 170 && !S.xong) { S.xong = .01; if (!tuDong) { S.diem += 300 + Math.round(S.t) * 10; bao('Tim đập lại rồi!'); vui(); } }
+  if (S.y >= DICH - 170 && !S.xong) { S.xong = .01; if (!tuDong) { S.diem += 300 + Math.round(S.t) * 10; bao('Não tỉnh lại rồi!'); vui(); } }
 }
 
 /* ----- vẽ ----- */
@@ -241,14 +283,18 @@ function hongCau(x, y, r, mat, a = 0) {
     g.strokeStyle = INK; g.lineWidth = r * .1; g.lineCap = 'round'; g.beginPath(); g.arc(0, r * .1, r * .26, .3, 2.84); g.stroke(); }
   g.restore();
 }
-function trai(cx, cy, s, dap) { // trái tim có mặt
-  g.save(); g.translate(cx, cy); g.scale(s * dap, s * dap);
-  const p = new Path2D('M0 70C-90 12-92-52-46-62C-18-68-4-48 0-36C4-48 18-68 46-62C92-52 90 12 0 70Z');
-  g.fillStyle = '#3f7fd0'; g.fillRect(-34, -100, 20, 52); g.fillStyle = '#e8374c'; g.beginPath(); g.roundRect(-6, -108, 26, 62, 10); g.fill();
-  g.fillStyle = '#e8374c'; g.fill(p); g.save(); g.clip(p); g.fillStyle = '#bd1b34'; g.beginPath(); g.ellipse(40, 40, 70, 74, .5, 0, 7); g.globalAlpha = .55; g.fill(); g.globalAlpha = 1;
-  g.fillStyle = '#ff8d96'; g.beginPath(); g.ellipse(-46, -34, 15, 24, .6, 0, 7); g.fill(); g.restore();
-  tron(-20, -8, 9, '#fff'); tron(20, -8, 9, '#fff'); tron(-18, -7, 5, INK); tron(22, -7, 5, INK);
-  g.strokeStyle = INK; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(0, 8, 14, .2, 2.94); g.stroke(); g.restore();
+const NAO = [[-44, -22, 33], [-22, -48, 34], [20, -50, 35], [52, -26, 31], [60, 8, 26], [-60, 10, 27], [-32, 26, 30], [6, 24, 32], [40, 28, 25], [0, -10, 46]];
+function nao(cx, cy, s, dap) { // bộ não có mặt: xám ngủ khi thiếu máu, hồng tỉnh lại khi máu về
+  const tinh = clamp(S.xong * 2.2, 0, 1), khoi = (c, them) => { g.fillStyle = c; for (const [x, y, r] of NAO) { g.beginPath(); g.arc(x, y, r + them, 0, 7); g.fill(); } };
+  const net = (c, w, d) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D(d)); };
+  g.save(); g.translate(cx, cy); g.scale(s * dap, s * dap); g.lineCap = g.lineJoin = 'round';
+  const than = new Path2D('M-15 40Q-10 66-13 92H13Q12 66 19 40Z'); g.strokeStyle = '#8f2a4c'; g.lineWidth = 10; g.stroke(than); khoi('#8f2a4c', 5); g.fillStyle = '#f0839c'; g.fill(than);
+  khoi('#b3adc0', 0); g.globalAlpha = tinh; khoi('#ff9db3', 0); g.globalAlpha = 1;
+  net(tinh > .5 ? '#d9587a' : '#857d97', 5, 'M2-83Q-7-68 3-57T-1-36M-24-74Q-40-66-32-54T-46-40M-72-34Q-56-36-55-23T-72-6M28-76Q42-68 35-55T50-40M80-34Q63-35 63-21T80-2M-78 22Q-63 14-54 26M-40 50Q-36 38-24 43M20 48Q28 36 40 43M62 27Q70 17 79 21');
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-58, -46, 7, 14, .75, 0, 7); g.fill();
+  if (tinh > .5) { tron(-19, -8, 10, '#fff'); tron(21, -8, 10, '#fff'); tron(-17, -7, 5.5, INK); tron(23, -7, 5.5, INK); tron(-37, 9, 6, 'rgba(230,50,90,.4)'); tron(39, 9, 6, 'rgba(230,50,90,.4)'); net(INK, 5, 'M-12 9Q1 25 14 9'); }
+  else net(INK, 5, 'M-29-7Q-19 2-9-7M11-7Q21 2 31-7M-6 17Q1 11 8 17');
+  g.restore();
 }
 function ve() {
   if (!cw) return;
@@ -271,7 +317,7 @@ function ve() {
     const y = i * 260, b = i % 2 ? 1 : -1, x = tam(y);
     for (const [w, c] of [[30, '#d8505a'], [16, '#ef7f80']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, Y(y)); g.bezierCurveTo(x + b * 120, Y(y + 20), x + b * 150, Y(y + 130), x + b * 420, Y(y + 150)); g.stroke(); }
   }
-  const ong = (them, f) => { g.beginPath(); const T = Math.min(tren, TIM - 20);
+  const ong = (them, f) => { g.beginPath(); const T = Math.min(tren, DICH - 20);
     for (let y = duoi; y <= T; y += 10) g.lineTo(tam(y) - f(y) - them, Y(y));
     for (let y = T; y >= duoi; y -= 10) g.lineTo(tam(y) + f(y) + them, Y(y)); g.closePath(); };
   g.fillStyle = 'rgba(120,20,40,.18)'; g.save(); g.translate(12, 10); ong(17, rongGoc); g.fill(); g.restore();
@@ -304,7 +350,7 @@ function ve() {
       g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); if (!so) { g.moveTo(x - 14, Y(L) - 14); g.lineTo(x - 4, Y(L) - 10); g.moveTo(x + 14, Y(L) - 14); g.lineTo(x + 4, Y(L) - 10); }
       g.stroke(); g.beginPath(); if (so) g.ellipse(x, Y(L) + 9, 4, 5, 0, 0, 7); else g.arc(x, Y(L) + 13, 6, 3.5, 5.9); g.stroke(); }
   });
-  if (tren > TIM - 260) trai(0, Y(TIM + 26), 1.55, 1 + (S.xong ? .09 : .02) * Math.max(0, Math.sin(S.now * (S.xong ? 9 : 4))));
+  if (tren > DICH - 260) nao(0, Y(DICH + 40), 1.4, 1 + (S.xong ? .09 : .02) * Math.max(0, Math.sin(S.now * (S.xong ? 9 : 4))));
   // ống thông
   const day = () => { g.beginPath(); g.moveTo(tam(duoi), Y(duoi)); for (const [x, y] of S.vet) if (y > duoi && y < S.y - 14) g.lineTo(x, Y(y)); g.lineTo(S.x, Y(S.y - 8)); };
   g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 15; day(); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 9; day(); g.stroke();
@@ -312,6 +358,9 @@ function ve() {
   g.save(); g.translate(S.x, 0); g.rotate(S.zoom > 1.1 ? 0 : goc);
   g.fillStyle = INK; g.beginPath(); g.roundRect(-10, -20, 20, 34, 10); g.fill(); g.fillStyle = '#ffc72c'; g.beginPath(); g.roundRect(-6.5, -16.5, 13, 20, 6.5); g.fill(); g.fillStyle = '#fff3c4'; g.fillRect(-3.5, -12, 3, 10);
   g.restore();
+  if (S.xong && mode === 'play' && anhSis.complete) { // thắng: biểu tượng S.I.S trên thẻ trắng
+    const k = Math.min(1, S.xong * 3), e = 1 + .25 * Math.sin(k * Math.PI), y = Math.min(ch - 80, Y(DICH - 170));
+    g.save(); g.translate(0, y); g.scale(k * e, k * e); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-86, -56, 172, 112, 26); g.fill(); g.drawImage(anhSis, -58, -42, 116, 84); g.restore(); }
   for (const b of S.bay) { g.globalAlpha = 1 - b.t / 1.4; tron(b.x, Y(b.Y) + b.y, 6, b.c); } g.globalAlpha = 1;
   const L = TAC[S.k];
   if (L !== undefined && S.y >= L - 36 && !S.cho && mode !== 'off') { // đồng hồ áp lực
@@ -344,7 +393,7 @@ function hud(tl, giay, diem, tip) {
   $('#gi').textContent = `${giay} giây`; $('#di').textContent = diem;
   const t = $('.tip', ui); t.hidden = !tip; if (tip && t.textContent !== tip) t.firstChild.textContent = tip;
 }
-const HUD = '<div class="hud"><div id="gi"></div><div class="bar"><i></i></div><div id="di" aria-label="Điểm"></div></div><p class="say" role="status"></p><p class="tip" hidden><span></span></p>';
+const HUD = () => `<div class="bug">${bieuTuong()}<b>S.I.S Cần Thơ</b></div>` + '<div class="hud"><div id="gi"></div><div class="bar"><i></i></div><div id="di" aria-label="Điểm"></div></div><p class="say" role="status"></p><p class="tip" hidden><span></span></p>';
 let baoT;
 function bao(s) { const e = $('.say', ui); if (!e) return; clearTimeout(baoT); e.textContent = s; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); baoT = setTimeout(() => { e.textContent = ''; }, 1100); }
 
@@ -355,54 +404,107 @@ for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { k
 addEventListener('keydown', (e) => { if (mode !== 'play') return; if (e.key === 'ArrowLeft') S.tx -= 16; else if (e.key === 'ArrowRight') S.tx += 16; else if (e.code === 'Space') S.giu = true; else return; e.preventDefault(); });
 addEventListener('keyup', (e) => { if (mode === 'play' && e.code === 'Space') S.giu = false; });
 
-function choiStent() { vanMoi(NHOM[cfg.nhom].kho); S.giu = false; mode = 'play'; cv.hidden = false; ui.innerHTML = HUD; }
+function choiStent() { vanMoi(NHOM[cfg.nhom].kho); S.giu = false; mode = 'play'; cv.hidden = false; ui.innerHTML = HUD(); }
 function ketThucStent() {
   if (mode !== 'play') { vanMoi(); return; }
   const thong = S.k, xong = Boolean(S.xong);
   const sao = xong ? 1 + (S.va <= 5) + (S.dep >= 2) : 0;
-  ketQua({ game: 'Đặt stent', diem: S.diem, sao, dau: xong ? 'Máu đã về tim!' : 'Suýt kịp giờ vàng!',
+  ketQua({ game: 'Đặt stent', diem: S.diem, sao, dau: xong ? 'Máu đã lên não!' : 'Suýt kịp giờ vàng!',
     cau: xong ? `Bạn đặt 3 stent trong ${Math.round(GIO - S.t)} giây, chạm thành mạch ${S.va} lần.` : `Bạn đã thông ${thong}/3 chỗ tắc. Thử lại nhé!` });
 }
 
 /* ================= GAME 2: BẮT DẤU HIỆU ================= */
-const DA = ['#f6c9a4', '#eab588', '#d99c6c', '#f9d7bb'], TOC = ['#2b2320', '#4a3226', '#1d1d28', '#c9c9cf', '#8b8d97'], AO = ['#e8485c', '#1f8a8a', '#f29a2e', '#5a62c9', '#3c9a5f', '#d95b9a'];
 const lay = (a) => a[Math.floor(Math.random() * a.length)];
+/* ----- Nhân vật: mỗi người một dáng riêng, ánh sáng từ bên trái ----- */
 const DAU = { mieng: 'Méo miệng', tay: 'Yếu một tay', noi: 'Nói khó' };
 const KHOE = ['cuoi', 'haitay', 'chao'];
-const nguoiMau = () => ({ da: lay(DA), toc: lay(TOC), ao: lay(AO), nu: Math.random() < .5, kinh: Math.random() < .25, rau: Math.random() < .25 });
-function nguoi(kieu, n = nguoiMau()) {
-  const { da, toc, ao } = n, toi = 'rgba(80,30,10,.16)';
-  const tay = (d) => `<path d="${d}" fill="none" stroke="${ao}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const ban = (x, y) => `<circle cx="${x}" cy="${y}" r="9.5" fill="${da}"/>`;
-  const hai = kieu === 'haitay', mot = kieu === 'tay', noi = kieu === 'noi' || kieu === 'chao';
-  const mieng = kieu === 'mieng'
-    ? `<path d="M66 72Q74 73 80 70Q88 73 93 87" fill="none" stroke="#7d1f2b" stroke-width="5" stroke-linecap="round"/><path d="M95 91q4 6 0 9q-4-3 0-9" fill="#7cc7ec"/>`
-    : kieu === 'noi' ? `<path d="M70 77q5-6 10 0t10 0" fill="none" stroke="#7d1f2b" stroke-width="5" stroke-linecap="round"/>`
-    : mot ? `<ellipse cx="80" cy="77" rx="6" ry="7" fill="#7d1f2b"/>`
-    : `<path d="M67 70Q80 74 93 70Q91 86 80 86T67 70Z" fill="#7d1f2b"/><path d="M69 71.500Q80 75 91 71.500L90 75Q80 78 70 75Z" fill="#fff"/>`;
-  const lo = kieu in DAU, matP = kieu === 'mieng'
-    ? `<path d="M87 56q6 3 12 1" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M86 47q7 1 13 6" stroke="${toc}" stroke-width="4" fill="none" stroke-linecap="round"/>`
-    : `<circle cx="92" cy="54" r="4.300" fill="${INK}"/><path d="M86 ${lo ? 43 : 45}q6-${lo ? 1 : 5} 12 ${lo ? 4 : 0}" stroke="${toc}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-  ${n.nu ? `<path d="M46 60Q42 16 80 16T114 60L117 104H43Z" fill="${toc}"/>` : ''}
-  ${hai || mot ? tay('M52 122L26 96L24 60') + ban(24, 48) : tay('M50 122L34 164')}
-  ${hai ? tay('M108 122L134 96L136 60') + ban(136, 48) : mot ? tay('M108 120L128 134L132 158') + `<path d="M144 104v20m-6-7 6 8 6-8" stroke="#ffc72c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : tay('M110 122L126 164')}
-  <path d="M44 164V130Q44 108 68 106H92Q116 108 116 130V164Z" fill="${ao}"/><path d="M96 107Q116 110 116 130V164H100Z" fill="${toi}"/>
-  <path d="M69 88H91V108Q80 118 69 108Z" fill="${da}"/><path d="M69 92Q80 104 91 92V98Q80 108 69 98Z" fill="${toi}"/>
-  <circle cx="50" cy="60" r="7" fill="${da}"/><circle cx="110" cy="60" r="7" fill="${da}"/>
-  <path d="M51 50Q51 24 80 24T109 50V62Q109 98 80 98T51 62Z" fill="${da}"/>
-  ${n.nu ? `<path d="M49 54Q50 22 80 21T111 54Q100 40 78 38Q66 48 49 54Z" fill="${toc}"/>` : `<path d="M49 52Q44 18 80 17T111 52Q106 40 98 37Q76 42 60 36Q52 42 49 52Z" fill="${toc}"/>`}
-  <circle cx="68" cy="54" r="4.300" fill="${INK}"/><path d="M62 45q6-5 12 0" stroke="${toc}" stroke-width="4" fill="none" stroke-linecap="round"/>${matP}${mieng}
-  ${n.kinh ? `<g fill="none" stroke="${INK}" stroke-width="2.500"><circle cx="68" cy="55" r="10"/><circle cx="92" cy="55" r="10"/><path d="M78 54h4"/></g>` : ''}
-  ${!n.nu && n.rau && kieu !== 'mieng' ? `<path d="M69 68Q80 61 91 68Q80 71 69 68Z" fill="${toc}"/>` : ''}
-  <ellipse cx="61" cy="67" rx="5" ry="3" fill="#e8485c" opacity=".28"/>
-  ${noi ? `<path d="M100 6H150Q157 6 157 14V32Q157 40 150 40H122L108 50L110 40H100Q93 40 93 32V14Q93 6 100 6Z" fill="#fff"/>` + (kieu === 'chao' ? `<text x="125" y="29" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="${INK}">Chào!</text>` : `<path d="M101 24q4-12 8 0t8-2q3 9 7-3t8 5q4-14 8-1t9-1" fill="none" stroke="#c8102e" stroke-width="3.500" stroke-linecap="round"/>`) : ''}
+const TOC_NAM = 'M55 82C47 46 66 27 92 27C106 15 141 20 146 50C149 63 147 73 145 82C141 67 136 59 130 55C108 59 86 53 76 49C66 57 60 67 55 82Z';
+const NGUOI = {
+  ong: { da: '#eebd93', bong: '#d99a6c', ao: '#4f86c6', dam: '#386aa6', toc: '#eef0f4', may: '#cfd3dc', truoc: TOC_NAM, kinh: 1, rau: 1, soc: 1 },
+  ba: { da: '#f3c7a2', bong: '#dea27a', ao: '#9a6fc0', dam: '#7c52a3', toc: '#b9bdc9', may: '#9a9eab', bui: 1, baba: 1, bongtai: 1,
+    truoc: 'M54 88C47 44 72 27 100 27S153 44 146 88C140 64 124 50 100 47C76 50 60 64 54 88Z' },
+  anh: { da: '#f0bd92', bong: '#d8996b', ao: '#f7f9fc', dam: '#d5deea', toc: '#2a2230', may: '#2a2230', truoc: TOC_NAM, cavat: 1 },
+  chu: { da: '#d99d6e', bong: '#bd7d50', ao: '#f08a3c', dam: '#cf6a21', toc: '#33262a', may: '#33262a', truoc: 'M55 80C50 44 70 27 100 27S150 44 145 80C142 64 134 54 122 52H78C66 54 58 64 55 80Z', co: '#fff3e2', ham: 1 },
+  co: { da: '#f7cfae', bong: '#e3a883', ao: '#e8485c', dam: '#c32a45', toc: '#4b2a26', may: '#4b2a26', bongtai: 1,
+    sau: 'M50 86C44 38 70 20 100 20S156 38 150 86L160 158H40Z', truoc: 'M55 90C51 50 74 29 108 30C139 34 149 60 145 90C140 70 128 58 112 50C98 64 72 66 55 90Z' },
+  chi: { da: '#e9b183', bong: '#cd8d5e', ao: '#1f9b8d', dam: '#14786d', toc: '#1f1d2b', may: '#1f1d2b', bang: '#ffc72c',
+    sau: 'M48 84C44 38 70 20 100 20S156 38 152 84C156 108 152 128 142 136H58C48 128 44 108 48 84Z', truoc: 'M55 82C51 46 72 28 100 28S149 46 145 82Q123 65 100 67T55 82Z' },
+  nong: { da: '#cf8f5f', bong: '#b07144', ao: '#5b4a42', dam: '#43352f', toc: '#33262a', may: '#33262a', non: 1, ran: 1, baba: 1, truoc: 'M56 82C54 56 70 46 100 46S146 56 144 82C138 66 124 60 100 60S62 66 56 82Z' },
+};
+let soId = 0;
+function nguoi(kieu, ai = lay(Object.keys(NGUOI))) {
+  const n = NGUOI[ai], id = 'p' + ++soId, lo = kieu in DAU, meo = kieu === 'mieng';
+  const net = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const mat = (x) => `<ellipse cx="${x}" cy="83" rx="9.500" ry="11" fill="#fff"/><circle cx="${x + (x < 100 ? 1.500 : -1.500)}" cy="84" r="6.500" fill="${INK}"/><circle cx="${x + 1}" cy="81" r="2.300" fill="#fff"/>`;
+  const gio = `<g class="vay">${net('M58 176L36 140', n.ao, 25) + net('M35 134L32 98', n.da, 17)}<g stroke="${n.da}" stroke-width="7.500" stroke-linecap="round"><path d="M23 82L18 68M30 78L28 60M37 78L39 61M43 84L50 72"/></g><circle cx="32" cy="87" r="13" fill="${n.da}"/><path d="M26 92q7 5 13-1" stroke="${n.bong}" stroke-width="2.500" fill="none" stroke-linecap="round"/></g>`;
+  const phai = (s) => `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+  const buong = net('M146 172L168 184', n.dam, 25) + net('M170 186L174 212', n.bong, 17);
+  const mayL = lo && !meo ? 'M71 68Q80 62 91 63' : 'M71 66Q81 59 92 64', mayR = meo ? 'M109 71Q119 70 130 77' : lo ? 'M109 63Q120 62 129 68' : 'M108 64Q119 59 129 66';
+  const mieng = meo ? `<path d="M78 103Q93 109 108 107Q122 107 127 125Q115 129 103 121Q86 119 78 103Z" fill="#7d1f2b"/><path d="M81 105Q94 111 108 109L108 114Q93 115 85 110Z" fill="#fff"/>` + net('M128 100q7 10 4 21', n.bong, 3.5)
+    : kieu === 'noi' ? net('M82 112q4.500-9 9 0t9 0t9 0t9 0', '#8a2030', 6)
+    : kieu === 'tay' ? `<ellipse cx="100" cy="113" rx="8" ry="9" fill="#7d1f2b"/><path d="M94 118q6-5 12 0q-6 6-12 0" fill="#f27a84"/>`
+    : `<path d="M79 103Q100 110 121 103Q119 127 100 127T79 103Z" fill="#7d1f2b"/><path d="M82 105.500Q100 111 118 105.500L117 111Q100 116 83 111Z" fill="#fff"/><path d="M88 121Q100 112 112 121Q107 127 100 127T88 121Z" fill="#f27a84"/>`;
+  const than = 'M42 206V180Q44 154 78 148H122Q156 154 158 180V206Z';
+  return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="${than}"/></clipPath></defs>
+  ${n.bui ? `<circle cx="100" cy="19" r="19" fill="${n.toc}"/><path d="M108 4a19 19 0 0 1 0 31q6-15 0-31" fill="#9499a8"/><path d="M82 30l36-8" stroke="#ffc72c" stroke-width="5" stroke-linecap="round"/>` : ''}
+  ${n.sau ? `<path d="${n.sau}" fill="${n.toc}"/>` : ''}
+  <path d="${than}" fill="${n.ao}"/><g clip-path="url(#${id})">
+   ${n.soc ? [0, 1, 2, 3].map((i) => `<path d="M40 ${162 + i * 13}H160" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>`).join('') : ''}
+   <path d="M126 146C142 160 138 190 132 208H162V146Z" fill="${n.dam}" ${n.soc ? 'opacity=".55"' : ''}/>
+   ${n.baba ? `<path d="M100 158V208" stroke="${n.dam}" stroke-width="3"/><g fill="#fff3d6"><circle cx="100" cy="172" r="3.200"/><circle cx="100" cy="186" r="3.200"/></g>` : ''}</g>
+  <path d="M83 120H117V148Q100 166 83 148Z" fill="${n.da}"/><path d="M83 126Q100 144 117 126V138Q100 152 83 138Z" fill="${n.bong}"/>
+  ${n.cavat ? `<path d="M83 145L100 162L88 171L74 150ZM117 145L100 162L112 171L126 150Z" fill="#fff" stroke="${n.dam}" stroke-width="2"/><path d="M94 161h12l-2 9 6 32H90l6-32Z" fill="#dc2546"/>` : ''}
+  ${n.co || n.soc ? `<path d="M81 143L100 162L86 172L70 151ZM119 143L100 162L114 172L130 151Z" fill="${n.co || '#fff'}"/>` : ''}
+  ${n.ran ? `<path d="M72 146Q100 172 128 146L134 158Q100 186 66 158Z" fill="#fff"/><path d="M118 164l16-5 6 44h-20Z" fill="#fff"/><g stroke="${INK}" stroke-width="2.800" fill="none"><path d="M70 151Q100 178 130 151M80 152l-5 13M91 158l-3 15M102 161v15M113 158l3 14M123 152l6 12M121 174l15-2M121 184l17-2M122 194l17-2M127 162l5 40"/></g>` : ''}
+  <ellipse cx="56" cy="86" rx="9" ry="12" fill="${n.da}"/><ellipse cx="144" cy="86" rx="9" ry="12" fill="${n.bong}"/>
+  ${n.bongtai ? '<circle cx="54" cy="101" r="4.500" fill="#ffc72c"/><circle cx="146" cy="101" r="4.500" fill="#ffc72c"/>' : ''}
+  <path d="M57 78C57 44 77 34 100 34S143 44 143 78C143 114 124 135 100 135S57 114 57 78Z" fill="${n.da}"/>
+  <path d="M128 42C143 62 143 108 108 134C132 131 143 108 143 78C143 58 138 48 128 42Z" fill="${n.bong}" opacity=".6"/>
+  ${n.ham ? `<path d="M60 98Q66 126 100 135T140 98Q134 116 118 116Q100 98 82 116Q66 116 60 98Z" fill="#5a3b34" opacity=".28"/>` : ''}
+  <ellipse cx="69" cy="101" rx="8" ry="5.500" fill="#f0566a" opacity=".38"/><ellipse cx="131" cy="${meo ? 104 : 101}" rx="8" ry="5.500" fill="#f0566a" opacity=".38"/>
+  ${mat(82)}${mat(118)}${meo ? `<path d="M106 86V70H131V88Q119 84 106 86Z" fill="${n.da}"/>` + net('M108 86Q119 83 129 89', INK, 3.5) : ''}
+  ${net(mayL, n.may, 5.5) + net(mayR, n.may, 5.5)}${net('M100 88q-7 10 1 12', n.bong, 4)}
+  ${mieng}${n.rau && !meo ? `<path d="M78 105Q88 95 100 100Q112 95 122 105Q111 107 100 104Q89 107 78 105Z" fill="#fff"/>` : ''}
+  <path d="${n.truoc}" fill="${n.toc}"/>${n.non ? '' : net('M72 44Q82 34 96 34', 'rgba(255,255,255,.28)', 5)}
+  ${n.bang ? net('M56 62C64 36 82 27 100 27S136 36 144 62', n.bang, 8) : ''}
+  ${n.kinh ? `<g fill="rgba(255,255,255,.18)" stroke="${INK}" stroke-width="3.200"><circle cx="82" cy="84" r="14.500"/><circle cx="118" cy="84" r="14.500"/><path d="M96.500 82q3.500-3 7 0" fill="none"/></g>` : ''}
+  ${n.non ? `<path d="M100 0L184 58Q100 82 16 58Z" fill="#f6dfa4"/><path d="M100 0L184 58Q152 68 118 69Z" fill="#dcb869"/><path d="M71 20Q100 28 129 20M45 38Q100 53 155 38" stroke="#c79d4b" stroke-width="2.500" fill="none"/><path d="M57 68Q56 114 100 137Q144 114 143 68" stroke="#8a5a3c" stroke-width="3" fill="none"/>` : ''}
+  ${kieu === 'haitay' ? gio + phai(gio) : kieu === 'tay' ? gio + buong + `<path d="M180 116v30m-11-12 11 13 11-13" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 116v30m-11-12 11 13 11-13" fill="none" stroke="#ffc72c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+  ${lo && !meo ? '<path d="M64 52q-9 12-1 16t7-4q0-6-6-12" fill="#7fd0f5"/>' : ''}
+  ${kieu === 'noi' || kieu === 'chao' ? `<g class="noi"><path d="M138 4H186Q198 4 198 16V36Q198 48 186 48H160L142 62L145 47Q128 46 128 34V16Q128 4 138 4Z" fill="#fff" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/>` + (kieu === 'chao' ? `<text x="163" y="33" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="${INK}">Chào!</text>` : net('M138 28q5-16 10 0t9-3q4 12 9-4t10 7q5-18 10-1', '#dc2546', 4.5)) + '</g>' : ''}
   </svg>`;
 }
+/* ----- Phòng, cửa sổ, tòa nhà bệnh viện, cảnh quanh ----- */
+const PHONG = [
+  ['#f6dcc3', '#efcdac', '<path d="M128 34h44v34h-44z" fill="#fff"/><path d="M132 38h36v26h-36z" fill="#7cc7ec"/><path d="M132 64l12-15 9 9 6-6 9 12z" fill="#3c9a5f"/>'],
+  ['#c2e4de', '#abd6cf', '<circle cx="42" cy="48" r="20" fill="#fff"/><circle cx="42" cy="48" r="16" fill="#fdf3dc"/><path d="M42 37v11l8 5" stroke="#12233f" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+  ['#f8e6b4', '#f1d891', '<path d="M100 0v20" stroke="#12233f" stroke-width="3"/><path d="M74 42q4-24 26-24t26 24z" fill="#e8485c"/><ellipse cx="100" cy="42" rx="14" ry="5" fill="#fff6d0"/>'],
+  ['#f8d3d8', '#f0bfc6', '<path d="M16 62h52v6H16z" fill="#8a5a3c"/><path d="M22 34h9v28h-9zM33 28h8v34h-8z" fill="#1f9b8d"/><path d="M43 36h9v26h-9z" fill="#ffc72c"/><path d="M54 40l8-2 5 23-8 1z" fill="#dc2546"/>'],
+  ['#c9dff4', '#b2cfea', '<path d="M136 26h36v46h-36z" fill="#fff"/><path d="M136 26h36v12h-36z" fill="#dc2546"/><g fill="#9fb0c8"><path d="M141 44h6v5h-6zM151 44h6v5h-6zM161 44h6v5h-6zM141 54h6v5h-6zM151 54h6v5h-6zM161 54h6v5h-6z"/></g>'],
+  ['#dbe3ee', '#c6d2e2', '<path d="M32 70q-20-14-14-34 14 6 15 26 0-26 14-34 8 22-9 42z" fill="#3c9a5f"/><path d="M22 70h26l-4 26H26z" fill="#d9573f"/>'],
+];
+const phong = (i) => { const [a, b, do_] = PHONG[i % 6]; return `<svg class="ph" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h200v200H0z" fill="${a}"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${k * 40} 0h20v200h-20z" fill="${b}" opacity=".45"/>`).join('')}${do_}<path d="M0 0h200v13H0z" fill="${INK}" opacity=".14"/></svg><svg class="rem" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h200v9H0z" fill="#e8edf3"/><path d="M58 9h30L22 200H-8zM100 9h12L46 200H34z" fill="#fff" opacity=".2"/></svg>`; };
+/* Biển hiệu, dây leo, sảnh, tòa tháp thứ hai: theo ảnh phối cảnh bệnh viện */
+const TENBV = 'BỆNH VIỆN ĐA KHOA QUỐC TẾ S.I.S CẦN THƠ', CHU = 'font-family="Be Vietnam Pro,sans-serif" font-weight="700" text-anchor="middle"';
+const GIAN = `<svg viewBox="0 0 600 36" role="img" aria-label="${TENBV}"><text x="300" y="29" ${CHU} font-size="26" textLength="590" lengthAdjust="spacingAndGlyphs" fill="#d3122f" stroke="#fff" stroke-width="5" paint-order="stroke">${TENBV}</text></svg>`;
+const LEO = `<svg class="leo" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 60 }, (_, k) => k % 20 > 15 ? '' : `<path d="M${k * 10} 4q9 ${14 + (k * 7) % 20} 3 ${20 + (k * 11) % 18}q-9-10-5-38z" fill="${k % 2 ? '#2f8a57' : '#55b27a'}"/>`).join('')}<path d="M0 0h160v9H0zM200 0h160v9H200zM400 0h160v9H400z" fill="#2f8a57"/></svg>`;
+const SANH = `<svg viewBox="0 0 300 64" aria-hidden="true"><path d="M0 0h300v64H0z" fill="#ffe6a8"/><path d="M0 0h300v14H0z" fill="#fff4d2"/><g fill="#3a4557"><path d="M0 0h5v64H0zM58 34h4v30h-4zM118 34h4v30h-4zM148 34h4v30h-4zM178 34h4v30h-4zM238 34h4v30h-4zM295 0h5v64h-5z"/></g><path d="M5 3h290v31H5z" fill="${INK}"/><g transform="translate(18 5) scale(.15)"><path fill="#fff" d="${SIS}"/></g><text x="172" y="27" ${CHU} font-size="24" letter-spacing="1.5" fill="#ffd23f">S.I.S CẦN THƠ</text></svg>`;
+const THAP = `<svg class="thap" viewBox="0 0 260 640" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M20 0h150v40H20z" fill="#7d9bb0"/><path d="M0 34h175v26H0z" fill="#f7f9fb"/><path d="M8 60h167v580H8z" fill="#39434f"/>${Array.from({ length: 9 }, (_, k) => `<path d="M8 ${84 + k * 64}h167v7H8z" fill="#6b7688"/>`).join('')}<path d="M0 92h128v548H0z" fill="#5f87a3"/><path d="M0 92h128v14H0z" fill="#7ba1bb"/><path d="M14 124h88v516H14z" fill="#f4f7fa"/>${Array.from({ length: 8 }, (_, k) => { const y = 132 + k * 64; return (k % 2 ? [[20, 10], [36, 10], [54, 42]] : [[20, 42], [68, 9], [84, 9]]).map(([x, w]) => `<path d="M${x} ${y}h${w}v44h-${w}z" fill="#4f7fa3"/><path d="M${x} ${y}h${w}v12h-${w}z" fill="#9cc6e0"/>`).join('') + `<path d="M14 ${y + 50}h88v5H14z" fill="#c8d2dd"/>`; }).join('')}<path d="M166 0h94v640h-94z" fill="#dd4453"/><g stroke="#78101f" stroke-opacity=".22" stroke-width="2">${Array.from({ length: 53 }, (_, k) => `<path d="M166 ${8 + k * 12}h94"/>`).join('')}</g><path d="M222 14h14v626h-14z" fill="#2d3f5a"/></svg>`;
+const CAU = (x) => `<svg class="cau" style="${x}" viewBox="0 0 200 300" aria-hidden="true">${dua(96, 298, 1.05)}<g fill="#2f8a57"><circle cx="66" cy="290" r="18"/><circle cx="92" cy="284" r="22"/><circle cx="122" cy="290" r="18"/></g></svg>`;
+const dua = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 0Q10-110-6-214l12-2Q26-108 12 0z" fill="#8f6242"/><path d="M4 0Q18-110 2-216l4 0Q26-108 12 0z" fill="#6f4830"/>${[[-100, -30, 0], [-86, 34, 1], [-44, -70, 0], [48, -72, 1], [100, -34, 0], [92, 32, 1], [30, 60, 0], [-30, 62, 1]].map(([a, b, d]) => `<path d="M0-214Q${a * .5} ${-214 + b - 34} ${a} ${-214 + b + 20}Q${a * .45} ${-214 + b + 2} 0-208z" fill="${d ? '#2b8255' : '#3fa56c'}"/>`).join('')}<g fill="#c9772e"><circle cx="-7" cy="-204" r="9"/><circle cx="9" cy="-202" r="9"/></g></g>`;
+const CANH = `<svg class="canh" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <circle cx="1130" cy="130" r="70" fill="#fff3b8"/><g fill="#fff"><path d="M120 170q6-40 48-36 22-44 66-18 46-10 48 34 30 4 24 32H110q-14-8 10-12z"/><path d="M880 230q4-28 34-25 16-32 48-13 32-7 34 24 22 3 17 23H872q-9-6 8-9z" opacity=".85"/></g>
+ <g stroke="#9fcbe0" fill="none"><path d="M0 560H1400" stroke-width="14"/><g stroke-width="16"><path d="M300 680L330 330L360 680M1040 680L1070 330L1100 680"/></g><g stroke-width="3">${[330, 1070].map((X) => [-9, -7.5, -6, -4.5, -3, 3, 4.5, 6, 7.5, 9].map((k) => `<path d="M${X} ${350 + Math.abs(k) * 4}L${X + k * 36} 556"/>`).join('')).join('')}</g></g>
+ <path d="M0 640q90-46 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0V800H0z" fill="#8ccfae"/>
+ ${[[0, 150, 470], [160, 90, 400], [1010, 110, 430], [1130, 150, 380], [1290, 110, 460]].map(([x, w, y]) => `<path d="M${x} ${y}h${w}v${800 - y}h-${w}z" fill="#b5d3e4"/>${Array.from({ length: 6 }, (_, k) => `<path d="M${x + 12} ${y + 18 + k * 44}h${w - 24}v18h-${w - 24}z" fill="#d6e9f3"/>`).join('')}`).join('')}<path d="M0 700q60-40 130-14 70-44 150-6 90-40 170 0 100-36 190 4 90-40 180-2 100-40 190 0 90-36 180 4 80-34 210 0V800H0z" fill="#5fb183"/></svg>`;
+const XE = `<svg class="xe" viewBox="0 0 220 110" aria-hidden="true"><ellipse cx="110" cy="102" rx="98" ry="7" fill="${INK}" opacity=".25"/><rect class="den" x="96" y="2" width="32" height="16" rx="7" fill="#2f8dff"/><path d="M14 16h128q8 0 13 8l24 28 22 8q9 4 9 14v18H14q-8 0-8-8V24q0-8 8-8z" fill="#fff"/><path d="M6 78h204v14H14q-8 0-8-8z" fill="#d5deea"/><path d="M6 60h204v11H6z" fill="#0b7a8d"/><path d="M6 71h204v4H6z" fill="#ee3b55"/><path d="M128 26h12q5 0 9 5l18 23h-39z" fill="#7cc7ec"/><path d="M128 26h12q5 0 9 5l3 4-24 14z" fill="#bfe6f8"/><g transform="translate(18 21) scale(.2)"><path fill="#ee3b55" d="${SIS}"/></g><text x="72" y="49" font-family="Be Vietnam Pro,sans-serif" font-weight="700" font-size="22" fill="${INK}">S.I.S</text><path d="M202 66h8v10h-8z" fill="#ffc72c"/>${[52, 168].map((x) => `<circle cx="${x}" cy="90" r="17" fill="${INK}"/><circle cx="${x}" cy="90" r="8" fill="#cfd6e3"/>`).join('')}</svg>`;
+const BANG = () => `<svg class="bang" viewBox="0 0 250 170" role="img" aria-label="Bảng hiệu S.I.S Cần Thơ"><path d="M40 84h12v82H40zM198 84h12v82h-12z" fill="#8795ab"/><rect x="4" y="4" width="242" height="112" rx="14" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M6.500 88h237v13q0 12.500-12 12.500H18.500q-12 0-12-12.500z" fill="#0b7a8d"/><g transform="translate(16 20) scale(.3)"><path fill="#ee3b55" d="${SIS}"/></g><g font-family="Be Vietnam Pro,sans-serif" font-weight="700"><text x="98" y="46" font-size="30" fill="${INK}">S.I.S</text><text x="98" y="74" font-size="24" fill="${INK}">Cần Thơ</text><text x="125" y="107" font-size="17" fill="#fff" text-anchor="middle">${cfg.hotline ? `Hotline ${esc(cfg.hotline)}` : 'Đột quỵ - Tim mạch'}</text></g></svg>`;
+/** Cả khu phố; ds = sáu người đứng sẵn (cảnh nền), bỏ trống khi chơi */
+const pho = (ds = []) => `<div class="town">${CANH}${THAP}<div class="duong"></div><div class="house"><div class="tru">${bieuTuong('#fff')}</div><div class="gian">${GIAN}</div><div class="khoi">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="o"><button class="win${ds[i] ? ' in' : ''}" aria-label="Cửa sổ trống"${ds.length ? ' tabindex="-1"' : ''}>${phong(i)}<span class="ai">${ds[i] ? nguoi(...ds[i]) : ''}</span></button></div>`).join('')}${LEO}</div><div class="sanh">${SANH}</div></div>${CAU('left:-1vw')}${BANG()}${XE}</div>`;
 let T = null;
 function choiBat() {
   mode = 'off'; cv.hidden = true;
-  ui.innerHTML = `<div class="town"><div class="house">${'<button class="win" aria-label="Cửa sổ trống"></button>'.repeat(6)}</div></div>` + HUD;
+  ui.innerHTML = pho() + HUD();
   const wins = [...ui.querySelectorAll('.win')].map((el) => ({ el, ai: null }));
   const van = T = { t: 40, diem: 0, dung: 0, sai: 0, tong: 0, sau: .5, chuoi: 0 };
   const cat = (w) => { w.ai = null; w.el.classList.remove('in', 'good', 'bad'); $('em', w.el)?.remove(); w.el.setAttribute('aria-label', 'Cửa sổ trống'); };
@@ -411,7 +513,7 @@ function choiBat() {
   function cham(w) {
     if (!w.ai || w.ai.xong || T !== van) return;
     const benh = w.ai.kieu in DAU; con = w.ai.con; w.ai.xong = true; w.ai.con = .7;
-    if (benh) { van.dung++; van.chuoi++; van.diem += 100 + Math.round(con * 10) + Math.min(5, van.chuoi) * 10; keu(660, .1); keu(990, .16, .08); }
+    if (benh) { van.dung++; van.chuoi++; van.diem += 100 + Math.round(con * 10) + Math.min(5, van.chuoi) * 10; const xe = $('.xe', ui); xe.classList.remove('chay'); void xe.getBoundingClientRect(); xe.classList.add('chay'); keu(660, .1); keu(990, .16, .08); }
     else { van.sai++; van.chuoi = 0; van.diem = Math.max(0, van.diem - 50); keu(190, .2, 0, 120); rung(60); }
     w.el.classList.add(benh ? 'good' : 'bad');
     w.el.insertAdjacentHTML('beforeend', `<em>${benh ? DAU[w.ai.kieu] + '!' : 'Người này khỏe'}</em>`);
@@ -428,8 +530,8 @@ function choiBat() {
       if (trong.length) {
         const w = lay(trong), benh = Math.random() < .52, kieu = lay(benh ? Object.keys(DAU) : KHOE);
         if (benh) van.tong++;
-        w.el.className = 'win'; w.el.innerHTML = nguoi(kieu); void w.el.offsetWidth; w.el.classList.add('in');
-        w.el.setAttribute('aria-label', benh ? DAU[kieu] : 'Người khỏe'); w.ai = { kieu, con: (2.5 - nhanh * .9) / kho, xong: false };
+        const ai = lay(Object.keys(NGUOI).filter((k) => !wins.some((x) => x.ai && x.ai.ai === k))); w.el.className = 'win'; $('.ai', w.el).innerHTML = nguoi(kieu, ai); void w.el.offsetWidth; w.el.classList.add('in');
+        w.el.setAttribute('aria-label', benh ? DAU[kieu] : 'Người khỏe'); w.ai = { kieu, ai, con: (2.5 - nhanh * .9) / kho, xong: false };
       }
       van.sau = (1.05 - nhanh * .45) / kho;
     }
@@ -445,20 +547,22 @@ function choiBat() {
 
 /* ================= CÁC MÀN HÌNH ================= */
 let kq = null, nghi;
-const ANH1 = `<svg viewBox="0 0 74 74" aria-hidden="true"><path fill="#f8b9ad" d="M0 0h74v74H0z"/><path d="M14 80C6 50 60 40 52-6" stroke="#b3172f" stroke-width="40" fill="none"/><path d="M14 80C6 50 60 40 52-6" stroke="#e8485c" stroke-width="28" fill="none"/><path d="M14 80C8 54 46 46 48 24" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M14 80C8 54 46 46 48 24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="48" cy="22" r="6" fill="#ffc72c" stroke="${INK}" stroke-width="3"/></svg>`;
-const mauCo = { da: DA[1], toc: TOC[0], ao: AO[1], nu: true }, mauChu = { da: DA[2], toc: TOC[3], ao: AO[0], nu: false, rau: true }, mauAnh = { da: DA[0], toc: TOC[1], ao: AO[3], nu: false, kinh: true };
-const ANH2 = nguoi('mieng', mauChu).replace('<svg', '<svg style="background:#376a93"');
-const BADAU = () => `<ul class="signs"><li>${nguoi('mieng', mauChu)}Méo miệng</li><li>${nguoi('tay', mauCo)}Yếu một tay</li><li>${nguoi('noi', mauAnh)}Nói khó</li></ul>`;
-const TEN = { stent: 'Đặt stent cứu tim', bat: 'Bắt dấu hiệu đột quỵ' };
+const ANH1 = `<svg viewBox="0 0 74 74" aria-hidden="true"><path fill="#f8b9ad" d="M0 0h74v74H0z"/><path d="M14 80C6 50 60 40 52-6" stroke="#b3172f" stroke-width="40" fill="none"/><path d="M14 80C6 50 60 40 52-6" stroke="#e8485c" stroke-width="28" fill="none"/><path d="M14 80C8 54 46 46 48 24" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M14 80C8 54 46 46 48 24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="48" cy="22" r="6" fill="#ffc72c" stroke="${INK}" stroke-width="3"/><g transform="translate(24.42 26.64) scale(0.2294)">${[['#8f2a4c', 7], ['#ff9db3', 0]].map(([c, t]) => `<g fill="${c}">${NAO.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + t}"/>`).join('')}</g>`).join('')}<path d="M2-83Q-7-68 3-57T-1-36M-72-34Q-56-36-55-23T-72-6M80-34Q63-35 63-21T80-2" fill="none" stroke="#d9587a" stroke-width="7" stroke-linecap="round"/><g fill="#12233f"><circle cx="-18" cy="-6" r="8"/><circle cx="22" cy="-6" r="8"/></g><path d="M-14 13Q2 30 17 13" fill="none" stroke="#12233f" stroke-width="7" stroke-linecap="round"/></g></svg>`;
+const oAnh = (k, ai, i) => `<span class="anh">${phong(i)}${nguoi(k, ai)}</span>`;
+const ANH2 = oAnh('chao', 'nong', 1);
+const BADAU = () => `<ul class="signs"><li>${oAnh('mieng', 'ong', 0)}Méo miệng</li><li>${oAnh('tay', 'chi', 2)}Yếu một tay</li><li>${oAnh('noi', 'anh', 3)}Nói khó</li></ul>`;
+const DUNG = [['chao', 'nong'], ['cuoi', 'co'], ['haitay', 'chu'], ['cuoi', 'ba'], ['haitay', 'anh'], ['chao', 'chi']];
+const TEN = { stent: 'Đặt stent cứu não', bat: 'Bắt dấu hiệu đột quỵ' };
 function nen() { T = null; mode = 'demo'; cv.hidden = false; vanMoi(); if (calm) S.y = 620; }
-function man(html, cls = '') { clearTimeout(nghi); ui.innerHTML = `<section class="sheet ${cls}">${html}</section>`; }
+/** Tấm trắng nổi trên cảnh; pho_ = true thì cảnh là khu phố thay cho mạch máu */
+function man(html, cls = '', pho_ = false) { clearTimeout(nghi); if (pho_) { mode = 'off'; cv.hidden = true; } ui.innerHTML = `${pho_ ? pho(DUNG) : ''}<section class="sheet ${cls}">${html}${cls || html.includes('class="brand"') ? '' : chanTrang()}</section>`; }
 const bam = (s, f) => { const e = $(s, ui); if (e) e.onclick = (ev) => { mo(); f(ev); }; };
 
 function trangDau() {
   nen(); kq = null;
   const nut = (id, anh, cau) => `<button id="g-${id}">${anh}<span><b>${TEN[id]}</b>${cau}</span></button>`;
-  man(`<p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1>
-   <div class="pick">${cfg.game !== 'bat' ? nut('stent', ANH1, 'Lái ống thông tới chỗ tắc, 60 giây') : ''}${cfg.game !== 'stent' ? nut('bat', ANH2, 'Ai đang cần cấp cứu? 40 giây') : ''}</div>
+  man(`${thuongHieu()}<div><p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1>${cfg.slogan ? `<p class="slogan">${esc(cfg.slogan)}</p>` : ''}</div>
+   <div class="pick">${cfg.game !== 'bat' ? nut('stent', ANH1, 'Đưa máu lên não, 60 giây') : ''}${cfg.game !== 'stent' ? nut('bat', ANH2, 'Ai đang cần cấp cứu? 40 giây') : ''}</div>
    <div class="tools"><button class="link" id="mh">Màn hình lớn</button><button class="link" id="ch">Cấu hình</button></div>`);
   bam('#g-stent', () => huongDan('stent')); bam('#g-bat', () => huongDan('bat')); bam('#ch', cauHinh); bam('#mh', manHinh);
 }
@@ -467,7 +571,7 @@ function huongDan(id) {
   man(id === 'stent' ? `<h2>${TEN.stent}</h2><ul class="how">
     <li><svg viewBox="0 0 64 64" aria-hidden="true">${tay}<path d="M12 32h40M20 23l-9 9 9 9M44 23l9 9-9 9" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Kéo trái, phải</b> để lái ống thông. Né mảng bám vàng, nhặt hồng cầu.</span></li>
     <li><svg viewBox="0 0 64 64" aria-hidden="true">${tay}<rect x="24" y="10" width="16" height="44" rx="8" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M26 19h12v11H26z" fill="#0f8a5f"/><path d="M20 24 9 17v14z" fill="${INK}"/></svg><span>Tới chỗ tắc: <b>giữ để bơm</b>, thả tay đúng vùng xanh.</span></li></ul><button class="btn" id="di2">Bắt đầu</button>`
-   : `<h2>${TEN.bat}</h2><p>Chạm thật nhanh vào người có một trong ba dấu hiệu này. Đừng chạm người khỏe!</p>${BADAU()}<button class="btn" id="di2">Bắt đầu</button>`);
+   : `<h2>${TEN.bat}</h2><p>Chạm thật nhanh vào người có một trong ba dấu hiệu này. Đừng chạm người khỏe!</p>${BADAU()}<button class="btn" id="di2">Bắt đầu</button>`, '', id === 'bat');
   bam('#di2', id === 'stent' ? choiStent : choiBat);
 }
 const SAO = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z" fill="${on ? '#ffc72c' : '#e3e7ef'}" stroke="${on ? INK : '#b9c3d6'}" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
@@ -476,7 +580,7 @@ function ketQua(r) {
   const duoc = r.sao >= cfg.dieuKien;
   man(`<div class="stars" role="img" aria-label="${r.sao} trên 3 sao">${[1, 2, 3].map((i) => SAO(i <= r.sao)).join('')}</div>
    <h2 class="mid">${r.dau}</h2><p class="score">${r.diem}</p><p class="mid">${r.cau}</p>${r.bai ? BADAU() + '<p class="mid"><b>Thấy một dấu hiệu là gọi 115 ngay.</b></p>' : ''}
-   ${duoc ? `<button class="btn" id="nhan">Nhận quà</button><button class="link" id="lai">Chơi lại</button>` : `<p class="mid">Đạt từ ${cfg.dieuKien} sao để nhận quà.</p><button class="btn" id="lai">Chơi lại</button><button class="link" id="nhan">Để lại thông tin, không nhận quà</button>`}`);
+   ${duoc ? `<button class="btn" id="nhan">Nhận quà</button><button class="link" id="lai">Chơi lại</button>` : `<p class="mid">Đạt từ ${cfg.dieuKien} sao để nhận quà.</p><button class="btn" id="lai">Chơi lại</button><button class="link" id="nhan">Để lại thông tin, không nhận quà</button>`}`, '', Boolean(r.bai));
   bam('#lai', () => (r.game === 'Đặt stent' ? choiStent : choiBat)()); bam('#nhan', () => bieuMau(duoc)); tuVe(60);
 }
 /** Tablet dùng chung: không ai chạm thì tự về trang đầu, xóa thông tin người trước */
@@ -492,7 +596,7 @@ function bieuMau(duoc) {
    ${ds.map((k) => `<div class="f"><label for="f-${k}">${TRUONG[k]}${cfg.truong[k] === 1 ? ' <small>(không bắt buộc)</small>' : ''}</label><input id="f-${k}" ${cfg.may === 'tablet' ? KIEU[k].replace(/autocomplete="[^"]*"/, tat) : KIEU[k]} aria-describedby="e-${k}"><span class="err" id="e-${k}"></span></div>`).join('')}
    <fieldset class="f"><legend>${n.hoi}</legend><div class="chips">${n.chon.map((c, i) => `<label><input type="checkbox" id="q-${i}" value="${c}"><span>${c}</span></label>`).join('')}</div></fieldset>
    <label class="agree"><input type="checkbox" id="dy"><span>Tôi đồng ý để bệnh viện lưu thông tin này và liên hệ tư vấn. Tôi có thể yêu cầu xóa bất cứ lúc nào.</span></label><p class="f"><span class="err" id="e-dy" role="alert"></span></p>
-   <button class="btn">Gửi${duoc ? ' và nhận mã quà' : ''}</button></form>`);
+   <button class="btn">Gửi${duoc ? ' và nhận mã quà' : ''}</button></form>`, '', Boolean(kq.bai));
   $('#fm').onsubmit = (e) => {
     e.preventDefault(); let loi = null; const d = {};
     for (const k of ds) { const v = d[k] = $(`#f-${k}`).value.trim(); let m = '';
@@ -513,15 +617,15 @@ function camOn(ma) {
     return cfg.may === 'tablet' ? `<div>${qr(u || 'https://example.com')}<p>${t}${u ? '' : ' <small>(QR mẫu)</small>'}</p></div>` : `<a class="btn ${k === 'zalo' ? 'zalo' : 'fb'}" ${u ? `href="${esc(u)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${t}</a>`; }).join('');
   man(`<h2 class="mid">${ma ? 'Đưa mã này cho nhân viên quầy' : 'Cảm ơn bạn!'}</h2>${ma ? `<div class="code"><b>${ma}</b><span>${esc(cfg.qua)}</span></div>` : ''}
    ${cfg.theo ? `<p class="mid">${cfg.may === 'tablet' ? 'Quét bằng điện thoại của bạn' : 'Theo dõi để nhận lịch tầm soát và ưu đãi mới'}</p><div class="follow">${muc}</div>` : ''}
-   <p class="mid">${NHOM[cfg.nhom].ket}</p><button class="btn alt" id="moi">${cfg.may === 'tablet' ? 'Người chơi tiếp theo' : 'Về trang đầu'}</button>`);
+   <p class="mid">${NHOM[cfg.nhom].ket}</p><button class="btn alt" id="moi">${cfg.may === 'tablet' ? 'Người chơi tiếp theo' : 'Về trang đầu'}</button>`, '', Boolean(kq.bai));
   bam('#moi', trangDau); tuVe(45);
 }
 
 function manHinh() {
   nen(); clearTimeout(nghi);
   const ds = [['Ngọc T.', 1580], ['Hoàng P.', 1490], ['Minh A.', 1420], ['Thu H.', 1310], ['Quốc B.', 1260], ['Lan N.', 1190], ['Gia H.', 1080], ['Tuấn K.', 990]];
-  ui.innerHTML = `<div class="big"><aside><div><p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1></div><div class="scan"><div>${qr(location.href.split('#')[0])}</div><span>Quét mã, chơi 1 phút, nhận quà tại quầy</span></div>
-   <ol>${ds.map(([t, d], i) => `<li><b>${i + 1}</b><span>${t}</span><b>${d}</b></li>`).join('')}</ol><p class="note">Mã QR và bảng xếp hạng là mẫu <button class="link" id="ve">Thoát màn hình lớn</button></p></aside></div>`;
+  ui.innerHTML = `<div class="big"><aside><div>${thuongHieu()}<p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1>${cfg.slogan ? `<p class="slogan">${esc(cfg.slogan)}</p>` : ''}</div><div class="scan"><div>${qr(location.href.split('#')[0])}</div><span>Quét mã, chơi 1 phút, nhận quà tại quầy</span></div>
+   <ol>${ds.map(([t, d], i) => `<li><b>${i + 1}</b><span>${t}</span><b>${d}</b></li>`).join('')}</ol><p class="note">${cfg.hotline ? `<b class="hl">Hotline ${esc(cfg.hotline)}</b> ` : ''}Mã QR và bảng xếp hạng là mẫu <button class="link" id="ve">Thoát màn hình lớn</button></p></aside></div>`;
   bam('#ve', trangDau);
 }
 
@@ -538,9 +642,9 @@ function cauHinh() {
    <h3>Thông tin cần lấy</h3><div class="rows">${Object.entries(TRUONG).map(([k, t]) => sel(`t-${k}`, t, [[2, 'Bắt buộc'], [1, 'Không bắt buộc'], [0, 'Không hỏi']], cfg.truong[k])).join('')}</div>
    <h3>Quà tặng</h3>${inp('c-qua', 'Tên quà', cfg.qua, 'maxlength="60"')}${sel('c-dieuKien', 'Ai được nhận', [[0, 'Ai chơi cũng có'], [1, 'Từ 1 sao'], [2, 'Từ 2 sao'], [3, 'Đủ 3 sao']], cfg.dieuKien)}
    <h3>Zalo và Fanpage</h3>${sel('c-theo', 'Hiện sau khi gửi thông tin', [[1, 'Có'], [0, 'Không']], cfg.theo)}${inp('c-zalo', 'Link Zalo OA', cfg.zalo, 'type="url" placeholder="https://zalo.me/…"')}${inp('c-fanpage', 'Link Fanpage', cfg.fanpage, 'type="url" placeholder="https://facebook.com/…"')}
-   ${inp('c-mau', 'Màu chủ đạo', cfg.mau, 'type="color"')}
+   <h3>Thương hiệu</h3>${inp('c-slogan', 'Slogan', cfg.slogan, 'maxlength="60"')}${inp('c-hotline', 'Hotline', cfg.hotline, 'maxlength="20"')}${inp('c-mau', 'Màu chủ đạo', cfg.mau, 'type="color"')}
    <h3>Khách sẽ đổ về Google Sheet như thế này</h3><div class="scroll"><table><tr>${cot.map((c) => `<th>${c}</th>`).join('')}</tr>${dongGhi.map((d) => `<tr>${cot.map((c) => `<td>${esc(d[c])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cot.length}">Chưa có ai. Chơi thử và gửi form để thấy một dòng ở đây.</td></tr>`}</table></div>`, 'conf');
-  ui.firstChild.addEventListener('change', (e) => {
+  $('.sheet', ui).addEventListener('change', (e) => {
     const [l, k] = e.target.id.split(/-(.*)/); const v = e.target.value;
     if (l === 't') cfg.truong = { ...cfg.truong, [k]: +v };
     else if (k === 'nhom') { cfg.nhom = v; cfg.truong = { ...NHOM[v].truong }; for (const t in TRUONG) $(`#t-${t}`).value = cfg.truong[t]; }
@@ -550,7 +654,7 @@ function cauHinh() {
   bam('#ok', trangDau);
 }
 
-window.__booth = { get S() { return S; }, get T() { return T; }, ketQua, get mode() { return mode; } };
+window.__booth = { nguoi, get S() { return S; }, get T() { return T; }, ketQua, get mode() { return mode; } };
 co(); trangDau(); requestAnimationFrame(lap);
 document.fonts?.ready.then(co);
 }
