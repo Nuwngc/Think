@@ -701,6 +701,21 @@ Có trên web và App Think Beta. Viết thẳng trong tin nhắn, bình chọn,
 - Web vẽ mũ / chỉ số bằng chữ nhỏ đặt cao / thấp; app, thông báo đẩy, dòng xem trước trong danh sách chat dùng chữ số nhỏ Unicode (x², H₂O). Ký tự không có dạng nhỏ (vd π trong `e^{iπ}`) thì thông báo ghi `e^(iπ)`. **Sao chép** giữ nguyên chữ đã gõ (`x^2`), để mật khẩu, tên đăng nhập… không bị đổi.
 - Phần tách công thức dùng chung: `public/formula-core.js` (máy chủ, web; bàn phím web: `public/formula-ui.js`) và `native/src/formula/` (app), có kiểm thử so khớp hai bản.
 
+## 31. Đua lắc / chạm cho sự kiện
+
+Game cho tiệc công ty, hội nghị, workshop: khách quét mã QR rồi lắc (hoặc chạm) điện thoại để chạy trên màn hình lớn. Khách **không cần tài khoản Think**, không cần cài gì.
+
+1. Trên máy nối màn hình lớn, mở **`https://địa-chỉ-của-bạn/dua`** → nhập tên sự kiện nếu muốn → **Tạo phòng đua** → **Toàn màn hình**.
+2. Khách quét mã QR, nhập tên. Mỗi người có một **số báo danh**, tên hiện trên màn hình lớn. Tên không phù hợp thì bấm vào số báo danh để mời ra.
+3. Chọn **Lắc** hoặc **Chạm**, quãng đường **Ngắn / Vừa / Dài** (người chạy nhanh mất khoảng 15 / 30 / 50 giây) → **Bắt đầu đua**.
+4. Đủ 3 người về đích thì 8 giây sau hết lượt, hiện bục trao giải và bảng xếp hạng. **Đua lượt nữa** để chơi tiếp; ai vào giữa lượt thì đua từ lượt sau.
+
+- iPhone hỏi quyền dùng cảm biến chuyển động: khách bấm **Cho phép**. Máy không có cảm biến hoặc từ chối thì tự chuyển sang chạm màn hình. Cảm biến chỉ chạy khi mở bằng **https**.
+- Quá 8 người thì màn hình lớn hiện 8 người dẫn đầu; điện thoại của mỗi người luôn hiện hạng của mình. Mỗi phòng tối đa 300 người.
+- Mạng chập chờn hay tải lại trang vẫn vào lại đúng chỗ. Phòng chỉ nằm trong bộ nhớ: **máy chủ khởi động lại (hoặc deploy) là mất phòng**, nên đừng cập nhật Think trong lúc diễn ra sự kiện. Tắt màn hình lớn quá 30 phút thì phòng tự đóng.
+- **Render gói Free**: mở trang trước giờ chơi vài phút để máy chủ kịp thức, và nên chơi thử với vài máy tại đúng chỗ tổ chức.
+- Máy chủ: `src/dua.js` (Socket.IO kênh `/dua`, không dùng database). Web: `public/dua.html`, `dua.js`, `dua.css`; luật dùng chung `public/dua-core.js`.
+
 ## Cấu trúc thư mục
 
 ```
@@ -720,6 +735,7 @@ src/stories.js       Tin 24 giờ: đăng, xem, ai đã xem, thả cảm xúc / 
 src/events.js        Kèo: tạo kèo, Đi / Có thể / Không đi, hủy kèo, nhắc trước giờ hẹn
 src/scheduled.js     Hẹn giờ gửi tin: danh sách tin chờ của từng người, đến giờ tự gửi, Gửi ngay / Hủy
 src/keep-awake.js    Render gói Free: còn tin hẹn giờ / lời nhắc kèo thì máy chủ tự giữ thức
+src/dua.js           Đua lắc / chạm cho sự kiện (/dua): phòng, lượt đua, xếp hạng
 src/chess.js         Cờ vua: thách đấu, đồng hồ, ELO, bảng xếp hạng, API /api/chess
 src/chess-engine.js  Hàng đợi gửi việc cho máy cờ; src/chess-worker.js chạy máy cờ trong luồng riêng
 src/chess-analysis.js Đánh giá ván đã xong bằng Stockfish (xếp loại thiên tài … sai lầm nghiêm trọng, độ chính xác)
@@ -754,6 +770,7 @@ public/              Giao diện: index.html, app.css, app.js, localdb.js (lưu 
                      streaks.js + streaks.css (chuỗi hằng ngày), chess-anim.js (quân cờ trượt),
                      puzzles-core.js (luật câu đố) + puzzles-ui.js + puzzles.css (quiz, thử thách), puzzles/ (dữ liệu câu đố),
                      voice-core.js + voice-ui.js (tin nhắn thoại: ghi âm, nghe), calls-ui.js (gọi thoại / gọi video / gọi nhóm), stories-ui.js (tin 24 giờ),
+                     dua.html + dua.js + dua-core.js + dua.css (đua lắc / chạm cho sự kiện),
                      theme.js (nền sáng/tối), chess/pieces/ (hình quân cờ), chess/sounds/, blocks/sounds/ (âm thanh),
                      farm/emoji/ (hình Twemoji), farm/sounds/
 public/download/     File cài app Android (think.apk) và version.json

@@ -41,6 +41,7 @@ const { setupStories, storyAlive } = require('./src/stories');
 const { setupEvents, eventData, eventSummary } = require('./src/events');
 const { setupScheduled } = require('./src/scheduled');
 const { setupKeepAwake } = require('./src/keep-awake');
+const { setupDua } = require('./src/dua');
 const Formula = require('./public/formula-core.js');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -593,6 +594,17 @@ const CHESS_RULES = path.join(path.dirname(require.resolve('chess.js')), '..', '
 app.get('/vendor/chess.js', (req, res) => {
   res.type('text/javascript').set('Cache-Control', 'no-cache');
   res.sendFile(CHESS_RULES);
+});
+
+// Đua lắc / chạm cho sự kiện: màn hình lớn ở /dua, khách quét QR vào /dua/<mã phòng> (không cần tài khoản)
+const QR_LIB = require.resolve('qrcode-generator');
+app.get('/vendor/qrcode.js', (req, res) => {
+  res.type('text/javascript').set('Cache-Control', 'no-cache');
+  res.sendFile(QR_LIB);
+});
+app.get(['/dua', '/dua/:code'], (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'public', 'dua.html'));
 });
 
 app.use(
@@ -1787,6 +1799,8 @@ io.on('connection', (socket) => {
     }
   });
 });
+
+setupDua(io); // kênh /dua riêng, không qua kiểm tra đăng nhập ở trên
 
 /* ---------------- Dọn dẹp định kỳ ---------------- */
 

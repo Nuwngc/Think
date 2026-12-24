@@ -1,6 +1,6 @@
 {
   "name": "think-chat",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "private": true,
   "description": "Web chat PWA cho hội bạn: tài khoản do admin cấp, thông báo đẩy, đổi tên / mật khẩu / ảnh đại diện",
   "main": "server.js",
@@ -19,8 +19,12 @@
     "express": "^5.2.1",
     "firebase-admin": "^13.10.0",
     "js-chess-engine": "^2.4.6",
+    "qrcode-generator": "^2.0.4",
     "socket.io": "^4.8.4",
     "stockfish": "^11.0.0",
     "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
   }
 }

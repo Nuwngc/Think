@@ -82,6 +82,12 @@ Dữ liệu ở `public/puzzles/<game>.json` và bản giống hệt `native/src
 - Kiểm thử có máy cờ chạy thật: dừng bằng `engine.stop()` trong `test.after`, ván với máy trong kiểm thử nên cầm Trắng (máy không nghĩ dở khi kiểm thử kết thúc).
 - Bàn cờ trong app (`native/src/chess/Board.tsx`): vị trí quân dùng Animated **không** native driver và các quân giữ thứ tự vẽ cố định (`layout.ts`). Đổi lại sẽ làm quân hiện sai ô với kiến trúc mới (lỗi phong cấp bản 0.6).
 
+## Đua lắc / chạm cho sự kiện (2.17.0)
+
+- Trang web riêng `/dua` (màn hình lớn) và `/dua/<mã>` (điện thoại khách), **tách khỏi Think theo ý chủ dự án**: không đăng nhập, không có bản trong App, không nằm ở trang Trò chơi nên không cần chuỗi hằng ngày.
+- `src/dua.js` dùng kênh Socket.IO `/dua`, không qua `io.use` kiểm tra đăng nhập: mọi dữ liệu gửi lên là của người lạ, phải kiểm tra kỹ (lỗi trong hàm xử lý sẽ làm sập cả máy chủ Think). Không đọc hay ghi database ở đây.
+- Điện thoại chỉ gửi số bước mới; máy chủ giới hạn theo `MAX_RATE` và tự xếp hạng.
+
 ## Kiểm tra trước khi push
 
 - Máy chủ + web: `npm test`.
