@@ -180,12 +180,14 @@ const NHOM = {
 const TRUONG = { ten: 'Họ và tên', nam: 'Năm sinh', sdt: 'Số điện thoại', mail: 'Email', dc: 'Địa chỉ', cty: 'Công ty / đơn vị' };
 const MACDINH = { suKien: 'Hội nghị mẫu', nhom: 'congdong', game: 'cahai', truong: { ...NHOM.congdong.truong }, may: 'dienthoai',
   qua: 'Quà tặng tại quầy', dieuKien: 1, zalo: 'https://zalo.me/264535885405684753', fanpage: 'https://www.facebook.com/benhviendotquycantho', theo: 1, mau: '#dc2546', slogan: 'Cứu tinh cho bệnh nhân đột quỵ', hotline: '1800 1115' };
-let cfg = { ...MACDINH };
-try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem('booth-cfg') || '{}') }; } catch {}
+/* Bản thật: máy chủ (gas/Code.gs) điền cấu hình của sự kiện vào đây. Bản thử: null, cài đặt lưu trên máy. */
+const THAT = /*CAU_HINH*/null;
+let cfg = { ...MACDINH, ...THAT };
+if (!THAT) try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem('booth-cfg') || '{}') }; } catch {}
 if (!NHOM[cfg.nhom]) cfg.nhom = 'congdong';
 for (const k of ['zalo', 'fanpage']) if (!cfg[k]) cfg[k] = MACDINH[k]; // máy đã lưu cấu hình từ trước khi có link
 if (cfg.mau === '#c8102e') cfg.mau = MACDINH.mau; // màu tạm của bản thử đầu tiên
-const luu = () => { try { localStorage.setItem('booth-cfg', JSON.stringify(cfg)); } catch {} document.documentElement.style.setProperty('--main', cfg.mau); };
+const luu = () => { if (!THAT) try { localStorage.setItem('booth-cfg', JSON.stringify(cfg)); } catch {} document.documentElement.style.setProperty('--main', cfg.mau); };
 luu();
 const dongGhi = []; // các dòng khách vừa nhập trong lần thử này (không lưu đi đâu)
 
@@ -606,11 +608,13 @@ function man(html, cls = '', pho_ = false) { clearTimeout(nghi); if (pho_) { mod
 const bam = (s, f) => { const e = $(s, ui); if (e) e.onclick = (ev) => { mo(); f(ev); }; };
 
 function trangDau() {
-  nen(); kq = null;
+  nen(); kq = null; clearInterval(hoiHang);
+  if (THAT?.dong) return man(`${thuongHieu()}<div><h2>Sự kiện chưa mở</h2><p>Bạn hỏi nhân viên quầy để lấy đúng mã QR nhé.</p></div>`);
+  const cho = docCho().length;
   const nut = (id, anh, cau) => `<button id="g-${id}">${anh}<span><b>${TEN[id]}</b>${cau}</span></button>`;
   man(`${thuongHieu()}<div><p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1>${cfg.slogan ? `<p class="slogan">${esc(cfg.slogan)}</p>` : ''}</div>
    <div class="pick">${cfg.game !== 'bat' ? nut('stent', ANH1, 'Đưa máu lên não, 60 giây') : ''}${cfg.game !== 'stent' ? nut('bat', ANH2, 'Ai đang cần cấp cứu? 40 giây') : ''}</div>
-   <div class="tools"><button class="link" id="mh">Màn hình lớn</button><button class="link" id="ch">Cấu hình</button></div>`);
+   ${THAT ? (cho && cfg.may === 'tablet' ? `<p class="note mid">Còn ${cho} khách chờ mạng để gửi. Đừng đóng trang này.</p>` : '') : '<div class="tools"><button class="link" id="mh">Màn hình lớn</button><button class="link" id="ch">Cấu hình</button></div>'}`);
   bam('#g-stent', () => huongDan('stent')); bam('#g-bat', () => huongDan('bat')); bam('#ch', cauHinh); bam('#mh', manHinh);
 }
 function huongDan(id) {
@@ -636,23 +640,51 @@ ui.addEventListener('input', () => { if ($('#fm', ui)) tuVe(120); });
 
 const KIEU = { ten: 'autocomplete="name" maxlength="60"', nam: 'inputmode="numeric" maxlength="4" placeholder="Ví dụ: 1985"', sdt: 'type="tel" inputmode="tel" autocomplete="tel" maxlength="15"', mail: 'type="email" autocomplete="email" maxlength="80"', dc: 'autocomplete="street-address" maxlength="120" placeholder="Phường/xã, tỉnh/thành"', cty: 'autocomplete="organization" maxlength="80"' };
 const KIEM = { nam: (v) => +v >= 1920 && +v <= new Date().getFullYear() || 'Nhập đủ 4 số, ví dụ 1985.', sdt: (v) => /^(0|\+?84)\d{9}$/.test(v.replace(/[\s.-]/g, '')) || 'Số điện thoại cần đủ 10 số.', mail: (v) => /^\S+@\S+\.\S+$/.test(v) || 'Email chưa đúng, ví dụ ten@gmail.com.' };
+/* ----- Gửi về Google Sheet (chỉ bản thật). Mất mạng thì cất tạm trên máy, tự gửi bù. ----- */
+let hoiHang = 0, dangBu = false;
+function docCho() { if (!THAT) return []; try { return JSON.parse(localStorage.getItem('booth-cho') || '[]'); } catch { return []; } }
+const luuCho = (ds) => { try { localStorage.setItem('booth-cho', JSON.stringify(ds)); return true; } catch { return false; } };
+const goi = (ham, ...a) => new Promise((ok, hong) => { setTimeout(() => hong(new Error('lau')), 12000); google.script.run.withSuccessHandler(ok).withFailureHandler(hong)[ham](...a); });
+async function guiBu() {
+  const [p] = docCho(); if (!p || dangBu) return; dangBu = true;
+  try { const k = await goi('guiKhach', p); const con = docCho().filter((x) => x.id !== p.id); const xong = k?.ok || k?.trung; luuCho(xong ? con : [...con, p]); dangBu = false; if (xong && con.length) guiBu(); } catch { dangBu = false; }
+}
+if (THAT) { guiBu(); setInterval(guiBu, 20000); addEventListener('online', guiBu); }
+/** Trả { ma } để hiện trang cảm ơn, hoặc { loi } để khách sửa */
+async function guiDi(p) {
+  try { const k = await goi('guiKhach', p); if (k?.ok) return k; if (k && !k.thuLai) return k; } catch {}
+  return luuCho([...docCho(), { ...p, cho: true }]) ? { ma: p.ma } : { loi: 'Chưa gửi được. Bạn kiểm tra mạng rồi bấm Gửi lại nhé.' };
+}
 function bieuMau(duoc) {
   const n = NHOM[cfg.nhom], ds = Object.keys(TRUONG).filter((k) => cfg.truong[k]);
   const tat = cfg.may === 'tablet' ? 'autocomplete="off"' : '';
   man(`<h2>${duoc ? 'Quà này gửi cho ai đây?' : 'Mình giữ liên lạc nhé?'}</h2><form id="fm" novalidate>
    ${ds.map((k) => `<div class="f"><label for="f-${k}">${TRUONG[k]}${cfg.truong[k] === 1 ? ' <small>(không bắt buộc)</small>' : ''}</label><input id="f-${k}" ${cfg.may === 'tablet' ? KIEU[k].replace(/autocomplete="[^"]*"/, tat) : KIEU[k]} aria-describedby="e-${k}"><span class="err" id="e-${k}"></span></div>`).join('')}
    <fieldset class="f"><legend>${n.hoi}</legend><div class="chips">${n.chon.map((c, i) => `<label><input type="checkbox" id="q-${i}" value="${c}"><span>${c}</span></label>`).join('')}</div></fieldset>
-   <label class="agree"><input type="checkbox" id="dy"><span>Tôi đồng ý để bệnh viện lưu thông tin này và liên hệ tư vấn. Tôi có thể yêu cầu xóa bất cứ lúc nào.</span></label><p class="f"><span class="err" id="e-dy" role="alert"></span></p>
+   <label class="agree"><input type="checkbox" id="dy"><span>Tôi đồng ý để bệnh viện lưu thông tin này và liên hệ tư vấn. Tên rút gọn và điểm có thể hiện trên bảng xếp hạng tại quầy. Tôi có thể yêu cầu xóa bất cứ lúc nào.</span></label><p class="f"><span class="err" id="e-dy" role="alert"></span></p>
    <button class="btn">Gửi${duoc ? ' và nhận mã quà' : ''}</button></form>`, '', Boolean(kq.bai));
-  $('#fm').onsubmit = (e) => {
-    e.preventDefault(); let loi = null; const d = {};
+  let dangGui = false;
+  $('#fm').onsubmit = async (e) => {
+    e.preventDefault(); if (dangGui) return; let loi = null; const d = {};
     for (const k of ds) { const v = d[k] = $(`#f-${k}`).value.trim(); let m = '';
       if (!v && cfg.truong[k] === 2) m = `Bạn chưa nhập ${TRUONG[k].toLowerCase()}.`; else if (v && KIEM[k]) { const r = KIEM[k](v); if (r !== true) m = r; }
       $(`#e-${k}`).textContent = m; if (m && !loi) loi = $(`#f-${k}`); }
     const dy = $('#dy').checked; $('#e-dy').textContent = dy ? '' : 'Bạn cần đánh dấu đồng ý để gửi.'; if (!dy && !loi) loi = $('#dy');
     if (loi) return loi.focus();
     const ma = duoc ? Array.from({ length: 4 }, () => lay([...'ACEHKMNPRTUXY3479'])).join('') : '';
-    dongGhi.push({ 'Thời gian': new Date().toLocaleString('vi-VN'), 'Sự kiện': cfg.suKien, 'Nhóm khách': n.ten, ...Object.fromEntries(Object.keys(TRUONG).map((k) => [TRUONG[k], d[k] || ''])), 'Quan tâm': [...ui.querySelectorAll('.chips input:checked')].map((x) => x.value).join(', '), Game: kq.game, Điểm: kq.diem, Sao: kq.sao, 'Mã quà': ma, 'Đã nhận quà': '', 'Phụ trách': '' });
+    const quan = [...ui.querySelectorAll('.chips input:checked')].map((x) => x.value);
+    if (THAT) {
+      const nut = $('#fm .btn'), chu = nut.textContent; dangGui = true; nut.disabled = true; nut.textContent = 'Đang gửi…'; clearTimeout(nghi);
+      const id = $('#fm').dataset.id ||= Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+      const k = await guiDi({ id, sk: cfg.ma, suKien: cfg.suKien, d, quan, game: kq.game === 'Đặt stent' ? 'stent' : 'bat', diem: kq.diem, sao: kq.sao, ma, dongY: dy, luc: Date.now() });
+      if (k.loi) { dangGui = false; nut.disabled = false; nut.textContent = chu; tuVe(120);
+        if (k.trung) { $('#e-sdt').innerHTML = `${esc(k.loi)} Nhập nhầm thì sửa lại số, hoặc <button type="button" class="link" id="thoi">về trang đầu</button>`; bam('#thoi', trangDau); $('#f-sdt').focus(); }
+        else $('#e-dy').textContent = k.loi;
+        return; }
+      return camOn(k.ma);
+    }
+    if (d.sdt && dongGhi.some((x) => x['Sự kiện'] === cfg.suKien && x[TRUONG.sdt].replace(/\D/g, '').slice(-9) === d.sdt.replace(/\D/g, '').slice(-9))) { $('#e-sdt').textContent = 'Số này đã tham gia. Mỗi số điện thoại chỉ tính một lần trong sự kiện.'; return $('#f-sdt').focus(); }
+    dongGhi.push({ 'Thời gian': new Date().toLocaleString('vi-VN'), 'Sự kiện': cfg.suKien, 'Nhóm khách': n.ten, ...Object.fromEntries(Object.keys(TRUONG).map((k) => [TRUONG[k], d[k] || ''])), 'Quan tâm': quan.join(', '), Game: kq.game, Điểm: kq.diem, Sao: kq.sao, 'Mã quà': ma, 'Đã nhận quà': '', 'Phụ trách': '' });
     camOn(ma);
   };
   tuVe(120);
@@ -670,10 +702,13 @@ function camOn(ma) {
 
 function manHinh() {
   nen(); clearTimeout(nghi);
-  const ds = [['Ngọc T.', 1580], ['Hoàng P.', 1490], ['Minh A.', 1420], ['Thu H.', 1310], ['Quốc B.', 1260], ['Lan N.', 1190], ['Gia H.', 1080], ['Tuấn K.', 990]];
-  ui.innerHTML = `<div class="big"><aside><div>${thuongHieu()}<p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1>${cfg.slogan ? `<p class="slogan">${esc(cfg.slogan)}</p>` : ''}</div><div class="scan"><div>${qr(location.href.split('#')[0])}</div><span>Quét mã, chơi 1 phút, nhận quà tại quầy</span></div>
-   <ol>${ds.map(([t, d], i) => `<li><b>${i + 1}</b><span>${t}</span><b>${d}</b></li>`).join('')}</ol><p class="note">${cfg.hotline ? `<b class="hl">Hotline ${esc(cfg.hotline)}</b> ` : ''}Mã QR và bảng xếp hạng là mẫu <button class="link" id="ve">Thoát màn hình lớn</button></p></aside></div>`;
-  bam('#ve', trangDau);
+  const hang = (ds) => ds.map(([t, d], i) => `<li><b>${i + 1}</b><span>${esc(t)}</span><b>${+d}</b></li>`).join('') || '<li><b></b><span>Chưa có ai. Bạn là người đầu tiên?</span></li>';
+  const ds = THAT ? [] : [['Ngọc T.', 1580], ['Hoàng P.', 1490], ['Minh A.', 1420], ['Thu H.', 1310], ['Quốc B.', 1260], ['Lan N.', 1190], ['Gia H.', 1080], ['Tuấn K.', 990]];
+  ui.innerHTML = `<div class="big"><aside><div>${thuongHieu()}<p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1>${cfg.slogan ? `<p class="slogan">${esc(cfg.slogan)}</p>` : ''}</div><div class="scan"><div>${qr(cfg.link || location.href.split('#')[0])}</div><span>Quét mã, chơi 1 phút, nhận quà tại quầy</span></div>
+   <ol>${hang(ds)}</ol><p class="note">${cfg.hotline ? `<b class="hl">Hotline ${esc(cfg.hotline)}</b> ` : ''}${THAT ? '' : 'Mã QR và bảng xếp hạng là mẫu <button class="link" id="ve">Thoát màn hình lớn</button>'}</p></aside></div>`;
+  if (!THAT) return bam('#ve', trangDau);
+  const xem = () => goi('bangXepHang', cfg.ma).then((m) => { const o = $('.big ol', ui); if (o && Array.isArray(m)) o.innerHTML = hang(m); }).catch(() => {});
+  clearInterval(hoiHang); xem(); hoiHang = setInterval(xem, 15000);
 }
 
 function cauHinh() {
@@ -702,7 +737,7 @@ function cauHinh() {
 }
 
 window.__booth = { nguoi, get S() { return S; }, get T() { return T; }, ketQua, get mode() { return mode; } };
-co(); trangDau(); requestAnimationFrame(lap);
+co(); if (THAT?.manLon && !THAT.dong) manHinh(); else trangDau(); requestAnimationFrame(lap);
 document.fonts?.ready.then(co);
 }
 </script>
