@@ -25,6 +25,7 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-acti
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:8px 26px;border-radius:16px;background:linear-gradient(rgb(255 255 255/.34),rgb(255 255 255/.06) 48%,rgb(0 0 0/.1) 52%,transparent),var(--main);color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.35);font:700 1.25rem/1.2 var(--t);text-decoration:none;text-align:center;box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),0 4px 0 color-mix(in srgb,var(--main),#000 32%),0 10px 18px color-mix(in srgb,var(--main),transparent 65%)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--main),#000 32%)}
 .btn.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.alt{text-shadow:none}
 .btn.zalo{background:#0068ff;box-shadow:0 4px 0 #0049b5}.btn.fb{background:#1b4f9c;box-shadow:0 4px 0 #11366c}
 .btn[aria-disabled]{opacity:.55;pointer-events:none}
 .link{min-height:44px;padding:0 6px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
@@ -178,10 +179,11 @@ const NHOM = {
 };
 const TRUONG = { ten: 'Họ và tên', nam: 'Năm sinh', sdt: 'Số điện thoại', mail: 'Email', dc: 'Địa chỉ', cty: 'Công ty / đơn vị' };
 const MACDINH = { suKien: 'Hội nghị mẫu', nhom: 'congdong', game: 'cahai', truong: { ...NHOM.congdong.truong }, may: 'dienthoai',
-  qua: 'Quà tặng tại quầy', dieuKien: 1, zalo: '', fanpage: '', theo: 1, mau: '#dc2546', slogan: 'Cứu tinh cho bệnh nhân đột quỵ', hotline: '1800 1115' };
+  qua: 'Quà tặng tại quầy', dieuKien: 1, zalo: 'https://zalo.me/264535885405684753', fanpage: 'https://www.facebook.com/benhviendotquycantho', theo: 1, mau: '#dc2546', slogan: 'Cứu tinh cho bệnh nhân đột quỵ', hotline: '1800 1115' };
 let cfg = { ...MACDINH };
 try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem('booth-cfg') || '{}') }; } catch {}
 if (!NHOM[cfg.nhom]) cfg.nhom = 'congdong';
+for (const k of ['zalo', 'fanpage']) if (!cfg[k]) cfg[k] = MACDINH[k]; // máy đã lưu cấu hình từ trước khi có link
 if (cfg.mau === '#c8102e') cfg.mau = MACDINH.mau; // màu tạm của bản thử đầu tiên
 const luu = () => { try { localStorage.setItem('booth-cfg', JSON.stringify(cfg)); } catch {} document.documentElement.style.setProperty('--main', cfg.mau); };
 luu();
