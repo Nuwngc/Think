@@ -627,19 +627,19 @@ const DUNG = [['chao', 'nong'], ['cuoi', 'co'], ['haitay', 'chu'], ['cuoi', 'ba'
 const TEN = { stent: 'Đặt stent cứu não', bat: 'Bắt dấu hiệu đột quỵ' };
 function nen() { T = null; mode = 'demo'; cv.hidden = false; vanMoi(); if (calm) S.y = 620; }
 /** Tấm trắng nổi trên cảnh; pho_ = true thì cảnh là khu phố thay cho mạch máu */
-function man(html, cls = '', pho_ = false) { clearTimeout(nghi); if (pho_) { mode = 'off'; cv.hidden = true; } ui.innerHTML = `${pho_ ? pho(DUNG) : ''}<section class="sheet ${cls}">${html}${cls || html.includes('class="brand"') ? '' : chanTrang()}</section>`; }
+function man(html, cls = '', pho_ = false) { clearTimeout(nghi); if (pho_) { mode = 'off'; cv.hidden = true; } ui.innerHTML = `${pho_ ? pho(DUNG) : ''}<section class="sheet ${cls}">${html}${cls || html.includes('class="brand"') ? '' : chanTrang()}</section>`; if (cls) canhThoat(); }
 const bam = (s, f) => { const e = $(s, ui); if (e) e.onclick = (ev) => { mo(); f(ev); }; };
 
 function trangDau() {
   nen(); kq = null; clearInterval(hoiHang);
-  if (THAT?.dong) return man(`${thuongHieu()}<div><h2>Sự kiện chưa mở</h2><p>Bạn hỏi nhân viên quầy để lấy đúng mã QR nhé.</p></div>`);
+  if (THAT?.dong) return man(`${thuongHieu()}<div><h2>Sự kiện chưa mở</h2><p>Bạn hỏi nhân viên quầy để lấy đúng mã QR nhé.</p></div><div class="tools"><button class="link" id="ch">Cấu hình</button></div>`), bam('#ch', moCauHinh);
   const cho = docCho().length;
   const cu = maDaNho();
   const nut = (id, anh, cau) => `<button id="g-${id}">${anh}<span><b>${TEN[id]}</b>${cau}</span></button>`;
   man(`${thuongHieu()}<div><p class="event">${esc(cfg.suKien)}</p><h1>Giờ vàng, bạn có kịp cứu?</h1>${cfg.slogan ? `<p class="slogan">${esc(cfg.slogan)}</p>` : ''}</div>
    <div class="pick">${cfg.game !== 'bat' ? nut('stent', ANH1, 'Đưa máu lên não, 60 giây') : ''}${cfg.game !== 'stent' ? nut('bat', ANH2, 'Ai đang cần cấp cứu? 40 giây') : ''}</div>${cu ? '<button class="btn alt" id="xemma">Xem lại mã quà</button>' : ''}
-   ${THAT ? (cho && cfg.may === 'tablet' ? `<p class="note mid">Còn ${cho} khách chờ mạng để gửi. Đừng đóng trang này.</p>` : '') : '<div class="tools"><button class="link" id="mh">Màn hình lớn</button><button class="link" id="ch">Cấu hình</button></div><p class="note mid">Bản chơi thử, không ghi vào Google Sheet</p>'}`);
-  bam('#g-stent', () => huongDan('stent')); bam('#g-bat', () => huongDan('bat')); bam('#ch', cauHinh); bam('#mh', manHinh);
+   ${THAT ? (cho && cfg.may === 'tablet' ? `<p class="note mid">Còn ${cho} khách chờ mạng để gửi. Đừng đóng trang này.</p>` : '') + '<div class="tools"><button class="link" id="ch">Cấu hình</button></div>' : '<div class="tools"><button class="link" id="mh">Màn hình lớn</button><button class="link" id="ch">Cấu hình</button></div><p class="note mid">Bản chơi thử, không ghi vào Google Sheet</p>'}`);
+  bam('#g-stent', () => huongDan('stent')); bam('#g-bat', () => huongDan('bat')); bam('#ch', moCauHinh); bam('#mh', manHinh);
   bam('#xemma', () => { man(`<h2 class="mid">Mã quà của bạn</h2>${theQua(esc(cu.ma), cu.qua)}<p class="mid">Đưa mã này cho nhân viên quầy để nhận quà.</p><button class="btn alt" id="ve0">Về trang đầu</button>`); bam('#ve0', trangDau); });
 }
 function huongDan(id) {
@@ -832,10 +832,18 @@ const nhoPhien = (p) => { phien = p; try { if (p) sessionStorage.setItem('booth-
 const LOI_MANG = { loi: 'Chưa nối được máy chủ. Bạn kiểm tra mạng rồi thử lại.' };
 const hoi = (ham, ...a) => goi(ham, ...a).then((k) => k || LOI_MANG, () => LOI_MANG);
 const dangLam = (nut, chu) => { const cu = nut.textContent; nut.disabled = true; nut.textContent = chu; return () => { nut.disabled = false; nut.textContent = cu; }; };
+/** Nút Cấu hình trên màn hình game. Bản thật luôn hỏi mật khẩu lại, vì tablet ở quầy khách cũng cầm. */
+const moCauHinh = () => (THAT ? trangDangNhap() : cauHinh());
+const tuGame = () => !THAT.quanTri;
+const veGame = () => { if (phien) hoi('thoatQuanTri', phien); nhoPhien(''); trangDau(); };
+/** Mở từ game mà bỏ đó 5 phút thì tự thoát, để người sau không vào được */
+const canhThoat = () => { if (THAT && tuGame() && $('.conf', ui)) { clearTimeout(nghi); nghi = setTimeout(veGame, 300000); } };
+for (const s of ['pointerdown', 'input']) ui.addEventListener(s, canhThoat);
 function trangDangNhap(loi = '') {
   mode = 'off'; nhoPhien('');
   man(`${thuongHieu()}<h2>Quản trị game</h2><form id="dn" novalidate><div class="f"><label for="tk">Tài khoản</label><input id="tk" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"></div>
-   <div class="f"><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" maxlength="100"><span class="err" id="e-mk" role="alert">${esc(loi)}</span></div><button class="btn">Đăng nhập</button></form><p class="note">Chưa có tài khoản hoặc quên mật khẩu: nhờ người giữ Google Sheet đặt trong tab TaiKhoan.</p>`, 'conf');
+   <div class="f"><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" maxlength="100"><span class="err" id="e-mk" role="alert">${esc(loi)}</span></div><button class="btn">Đăng nhập</button></form><p class="note">Chưa có tài khoản hoặc quên mật khẩu: nhờ người giữ Google Sheet đặt trong tab TaiKhoan.</p>${tuGame() ? '<button class="link" id="vg">Về game</button>' : ''}`, 'conf');
+  bam('#vg', veGame); canhThoat();
   $('#dn').onsubmit = async (e) => {
     e.preventDefault(); const nut = $('#dn .btn'); if (nut.disabled) return;
     if (!$('#tk').value.trim() || !$('#mk').value) { $('#e-mk').textContent = 'Bạn nhập đủ tài khoản và mật khẩu nhé.'; return; }
@@ -854,12 +862,13 @@ async function vaoQuanTri() {
 function dsSuKien(k, bao = '') {
   const l = k.loiGhi, tong = k.suKien.reduce((a, s) => a + s.soKhach, 0);
   const theTra = '<form class="tra" id="tra" novalidate><div class="f"><label for="tim">Tra mã quà</label><input id="tim" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã 4 ký tự hoặc số điện thoại"></div><button class="btn alt">Tra</button></form><div class="ds" id="kqtra" role="status"></div>';
-  man(`<div class="head"><h2>Quản trị game</h2><button class="link" id="ra">Đăng xuất</button></div>${bao ? `<p class="cho xong" role="status">${esc(bao)}</p>` : ''}
+  man(`<div class="head"><h2>Quản trị game</h2><button class="link" id="ra">Đăng xuất</button></div>${k.chung.goc ? `<a class="link" id="vg" target="_top" href="${esc(k.chung.goc + (cfg.ma ? '?sk=' + encodeURIComponent(cfg.ma) + (cfg.may === 'tablet' ? '&may=tablet' : '') : ''))}">Về game</a>` : ''}${bao ? `<p class="cho xong" role="status">${esc(bao)}</p>` : ''}
    <p><b>${tong} khách</b> đã ghi vào Google Sheet.</p>${l ? `<p class="cho">Lần ghi lỗi gần nhất: ${esc(new Date(l.luc).toLocaleString('vi-VN'))}. ${esc(l.loi)}</p>` : ''}
    ${theTra}<h3>Sự kiện</h3><div class="ds" id="dssk">${k.suKien.map((s, i) => `<button data-i="${i}"><b>${esc(s.suKien)}</b><i class="${s.mo ? 'on' : ''}">${s.mo ? 'Đang mở' : 'Đã đóng'}</i><span>Mã ${esc(s.ma)} · ${s.soKhach} khách${s.ganNhat ? `, gần nhất ${esc(s.ganNhat)}` : ''}</span></button>`).join('')}</div>
    <button class="btn" id="them">Thêm sự kiện</button><button class="link" id="tai">Tải lại số liệu</button>`, 'conf');
   ui.querySelectorAll('#dssk button').forEach((b) => { b.onclick = () => suaSuKien(k, k.suKien[b.dataset.i]); });
   $('#tra').onsubmit = (e) => { e.preventDefault(); traMa($('#tim').value); };
+  if ($('#vg')) $('#vg').onclick = () => nhoPhien(''); canhThoat(); // mở lại trang để game nhận cấu hình vừa lưu
   const t = k.ctaMau || [];
   bam('#them', () => suaSuKien(k, null, { ma: '', suKien: '', mo: true, nhom: 'congdong', game: 'cahai', truong: { ...NHOM.congdong.truong }, qua: MACDINH.qua, dieuKien: 1, theo: 1, hoiTV: t[0], nut1: t[1], link1: t[2], nut2: t[3], link2: t[4] }));
   bam('#tai', vaoQuanTri); bam('#ra', () => { hoi('thoatQuanTri', phien); trangDangNhap(); });
