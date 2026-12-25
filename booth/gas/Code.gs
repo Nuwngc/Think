@@ -335,6 +335,24 @@ function luuQuanTri(phien, p) {
   return taiQuanTri(phien);
 }
 
+/** Quầy tra mã quà theo mã 4 ký tự hoặc số điện thoại của khách. phat = mã gửi của lượt vừa trao quà thì đánh dấu đã nhận. Tên khách trả về dạng rút gọn. */
+function traQua(phien, tim, phat) {
+  if (!dungPhien_(phien)) return HET_PHIEN;
+  tim = chu_(tim, 20).toUpperCase(); var so = soGon_(tim), theoMa = /^[A-Z0-9]{4}$/.test(tim);
+  if (!theoMa && so.length < 9) return { loi: 'Nhập mã 4 ký tự hoặc đủ số điện thoại của khách.' };
+  phat = chu_(phat, 40);
+  var khoa = LockService.getScriptLock(); if (!khoa.tryLock(8000)) return { loi: 'Máy chủ đang bận, bạn thử lại nhé.' };
+  try {
+    var sh = tab_(TAB_KHACH), h = tieuDe_(sh), v = sh.getDataRange().getDisplayValues(), ds = [], i;
+    for (i = v.length - 1; i > 0 && ds.length < 5; i--) {
+      var r = v[i]; if (theoMa ? r[h['Mã quà']].toUpperCase() !== tim : soGon_(r[h[TRUONG.sdt]]) !== so) continue;
+      var da = /^(true|có|đúng)$/i.test(r[h['Đã nhận quà']].trim()), o = { id: r[h['Mã gửi']], ten: tenGon_(r[h[TRUONG.ten]]), suKien: r[h['Sự kiện']], ma: r[h['Mã quà']], qua: r[h['Quà']] || '', luc: r[h['Thời gian']], daNhan: da };
+      if (phat && phat === o.id && o.ma && !da) { sh.getRange(i + 1, h['Đã nhận quà'] + 1).setValue(true); SpreadsheetApp.flush(); o.daNhan = o.vuaTrao = true; }
+      ds.push(o);
+    }
+    return { ok: true, ds: ds };
+  } finally { khoa.releaseLock(); }
+}
 /** Ghi danh sách quà của một sự kiện: dùng lại các dòng cũ của nó, thừa thì để trống, không đụng sự kiện khác. */
 function luuQua_(ma, qua) {
   var sh = tab_(TAB_QUA), h = tieuDe_(sh), v = sh.getDataRange().getDisplayValues(), cho = [], i, j;
