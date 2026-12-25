@@ -203,7 +203,7 @@ const MACDINH = { suKien: 'Hội nghị mẫu', nhom: 'congdong', game: 'cahai',
   qua: 'Quà tặng tại quầy', dieuKien: 1, zalo: 'https://zalo.me/264535885405684753', fanpage: 'https://www.facebook.com/benhviendotquycantho', theo: 1, mau: '#dc2546', slogan: 'Cứu tinh cho bệnh nhân đột quỵ', hotline: '1800 1115',
   hoiTV: 'Bạn có muốn được tư vấn khám, tầm soát không?', nut1: 'Tìm hiểu về bệnh viện', link1: 'https://sisvietnam.vn', nut2: '', link2: '' }; // CTA dùng chung cho cả hai game
 /* Bản thật: máy chủ (gas/Code.gs) điền cấu hình của sự kiện vào đây. Bản thử: null, cài đặt lưu trên máy. */
-const THAT = /*CAU_HINH*/null;
+const CH = '__CAU_HINH__', THAT = typeof CH === 'object' ? CH : null; // Google xóa mọi ghi chú khi phát trang nên chỗ điền phải là chuỗi, không được là ghi chú
 let cfg = { ...MACDINH, ...THAT };
 if (!THAT) try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem('booth-cfg') || '{}') }; } catch {}
 if (!NHOM[cfg.nhom]) cfg.nhom = 'congdong';
@@ -845,7 +845,7 @@ function suaSuKien(k, s, moi) {
 }
 
 window.__booth = { nguoi, get S() { return S; }, get T() { return T; }, ketQua, get mode() { return mode; } };
-co(); if (THAT?.quanTri) { if (phien) vaoQuanTri(); else trangDangNhap(); } else if (THAT?.manLon && !THAT.dong) manHinh(); else trangDau(); requestAnimationFrame(lap);
+co(); if (!THAT && window.google && window.google.script) ui.innerHTML = '<section class="sheet"><h2>Trang chưa cài đúng</h2><p>Trang chưa nhận được cấu hình nên không ghi được khách. Bạn dán lại cả hai file rồi triển khai phiên bản mới nhé.</p></section>'; else if (THAT?.quanTri) { if (phien) vaoQuanTri(); else trangDangNhap(); } else if (THAT?.manLon && !THAT.dong) manHinh(); else trangDau(); requestAnimationFrame(lap);
 document.fonts?.ready.then(co);
 }
 </script>

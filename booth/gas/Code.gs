@@ -25,11 +25,17 @@ function doGet(e) {
   c.may = q.may === 'tablet' ? 'tablet' : 'dienthoai';
   c.manLon = q.man === 'lon';
   var json = JSON.stringify(c).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
-  var html = HtmlService.createHtmlOutputFromFile('Index').getContent().replace('/*CAU_HINH*/null', function () { return json; });
+  var html = dien_(HtmlService.createHtmlOutputFromFile('Index').getContent(), json);
   return HtmlService.createHtmlOutput(html).setTitle(quanTri ? 'Quản trị game - S.I.S Cần Thơ' : 'Game sức khỏe - S.I.S Cần Thơ')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
+/** Điền cấu hình vào trang. Không thấy chỗ điền thì báo lỗi ngay, để trang không âm thầm chạy như bản thử. */
+function dien_(html, json) {
+  var moi = html.replace(/(['"])__CAU_HINH__\1/, function () { return json; });
+  if (moi === html) throw new Error('File Index chưa đúng bản. Bạn dán lại Index.html mới nhé.');
+  return moi;
+}
 /** Chạy một lần sau mỗi bản mới: thêm cột, tab còn thiếu. Không xóa, không sửa dữ liệu đang có. */
 function caiDat_() {
   var ps = PropertiesService.getScriptProperties();

@@ -1,5 +1,7 @@
 // Chạy thử Code.gs trên Google Sheet giả lập: node booth/gas/test.js
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert'), crypto = require('crypto');
+/** Google xóa ghi chú trong trang khi phát: giả lập đúng như vậy để không lặp lại lỗi chỗ điền nằm trong ghi chú */
+const boGhiChu = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const COT = ['Thời gian', 'Sự kiện', 'Nhóm khách', 'Họ và tên', 'Năm sinh', 'Số điện thoại', 'Email', 'Địa chỉ', 'Công ty / đơn vị', 'Nội dung quan tâm', 'Game', 'Điểm', 'Mã quà', 'Đã nhận quà', 'Mã gửi'];
 const SK = ['Mã sự kiện', 'Tên sự kiện', 'Đang mở', 'Nhóm khách', 'Game', 'Hỏi Họ và tên', 'Hỏi Năm sinh', 'Hỏi Số điện thoại', 'Hỏi Email', 'Hỏi Địa chỉ', 'Hỏi Công ty / đơn vị', 'Tên quà', 'Ai được nhận quà', 'Mời Zalo, Fanpage'];
 function moi() {
@@ -17,7 +19,7 @@ function moi() {
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => ps[k] ?? null, setProperty: (k, v) => { ps[k] = v; } }) },
     Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, computeDigest: (_, s) => crypto.createHash('sha256').update(s).digest(), base64Encode: (b) => Buffer.from(b).toString('base64') },
     LockService: { getScriptLock: () => ({ tryLock: () => khoa, releaseLock() {} }) }, ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/ABC/exec' }) },
-    HtmlService: { createHtmlOutputFromFile: () => ({ getContent: () => 'x=/*CAU_HINH*/null;' }), createHtmlOutput: (h) => ({ h, setTitle() { return this; }, addMetaTag() { return this; } }) } });
+    HtmlService: { createHtmlOutputFromFile: () => ({ getContent: () => boGhiChu("x='__CAU_HINH__';/* ghi chú */") }), createHtmlOutput: (h) => ({ h, setTitle() { return this; }, addMetaTag() { return this; } }) } });
   vm.runInContext(fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8'), ctx); run.g = ctx; return run;
 }
 /** Mở trang quản trị lần đầu (tạo cột, tab còn thiếu) rồi đặt tài khoản như chủ Sheet làm bằng tay */
@@ -52,6 +54,7 @@ const bai = { // mỗi bài một Sheet mới
   'quản trị: thêm sự kiện rồi khách chơi được ngay'(r) { const { phien } = quanTri(r); const k = r.g.luuQuanTri(phien, { moi: true, suKien: suKien(), chung: chung() }); assert.ok(k.ok, k.loi); const c = new Function(r.g.doGet({ parameter: { sk: 'hn01' } }).h.replace('x=', 'return '))(); assert.equal(c.nhom, 'doanhnhan'); assert.equal(c.link1, '0901234567'); assert.equal(c.hoiTV, 'Tư vấn không?'); assert.equal(c.truong.cty, 1); assert.equal(c.theo, 0); assert.equal(c.fanpage, 'https://facebook.com/x' ); assert.ok(r.g.guiKhach(gui({ sk: 'hn01', tuVan: 1 })).ok); },
   'quản trị: sửa sự kiện chỉ đổi đúng dòng đó'(r) { const { phien } = quanTri(r); const cu = JSON.stringify(r.t.SuKien.d[3]); const k = r.g.luuQuanTri(phien, { suKien: suKien({ ma: 'thu', suKien: 'Sự kiện thử', mo: 0, link1: 'https://sisvietnam.vn' }), chung: chung() }); assert.ok(k.ok, k.loi); assert.equal(r.t.SuKien.d.length, 4); assert.equal(r.t.SuKien.d[1][2], 'Không'); assert.equal(JSON.stringify(r.t.SuKien.d[3]), cu); },
   'quản trị: dữ liệu sai thì báo, không ghi'(r) { const { phien } = quanTri(r), cu = JSON.stringify(r.t.SuKien.d); for (const o of [{ ma: 'có dấu' }, { ma: 'THU' }, { suKien: '' }, { suKien: 'Đã xong' }, { link1: 'javascript:alert(1)' }, { link1: '' }, { nhom: 'x' }, { dieuKien: 9 }, { truong: {} }]) assert.ok(r.g.luuQuanTri(phien, { moi: true, suKien: suKien(o), chung: chung() }).loi, JSON.stringify(o)); for (const o of [{ mau: 'red' }, { zalo: 'http://x' }]) assert.ok(r.g.luuQuanTri(phien, { moi: true, suKien: suKien(), chung: chung(o) }).loi); assert.ok(r.g.luuQuanTri(phien).loi); assert.equal(JSON.stringify(r.t.SuKien.d), cu); r.g.guiKhach(gui()); assert.match(r.g.luuQuanTri(phien, { suKien: suKien({ ma: 'thu', suKien: 'Tên khác' }), chung: chung() }).loi, /đã có khách/); },
+  'trang thật: chỗ điền cấu hình còn nguyên sau khi Google bỏ ghi chú'() { const h = boGhiChu(fs.readFileSync(path.join(__dirname, '../ban-thu.html'), 'utf8')); assert.equal(h.split("const CH = '__CAU_HINH__'").length, 2); const { dien_ } = moi().g; assert.ok(dien_(h, '{"ma":"thu"}').includes('const CH = {"ma":"thu"}')); assert.throws(() => dien_('x', '{}')); },
   'không có mã thì lấy sự kiện đang mở đầu tiên; mã sai hoặc đã đóng thì báo'(r) { const c = (q) => new Function(r.g.doGet({ parameter: q }).h.replace('x=', 'return '))(); assert.equal(c({}).ma, 'thu'); assert.equal(c({ sk: 'dong' }).dong, true); assert.equal(c({ sk: 'zzz' }).dong, true); },
 };
 let hong = 0; for (const [t, f] of Object.entries(bai)) try { f(moi()); console.log('✔', t); } catch (e) { hong++; console.log('✘', t, '\n  ', e.message); }

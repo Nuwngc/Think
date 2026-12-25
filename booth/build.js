@@ -7,7 +7,7 @@ let html = doc('ban-thu.html');
 const thay = (a, b) => { if (html.split(a).length !== 2) throw new Error('Không thấy đúng một chỗ: ' + a); html = html.replace(a, () => b); };
 thay('<script src="qrcode.js" defer></script>', '<script>\n' + doc('qrcode.js').replace(/<\/script/gi, '<\\/script') + '\n</script>');
 html = html.replace(/<meta name="claude:search"[^>]*>\n/, '');
-if (html.split('/*CAU_HINH*/null').length !== 2) throw new Error('Thiếu chỗ điền cấu hình');
+if (html.split("'__CAU_HINH__'").length !== 2) throw new Error('Thiếu chỗ điền cấu hình');
 fs.writeFileSync(path.join(__dirname, 'gas/Index.html'), html);
 const [, , id, ra] = process.argv;
 if (id && ra) {
