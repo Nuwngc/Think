@@ -3,26 +3,63 @@
  * Đọc cột theo TÊN tiêu đề, nên có thể thêm cột mới vào Sheet; đừng đổi tên các cột đang có.
  */
 var SHEET_ID = 'ID_GOOGLE_SHEET';
-var TAB_KHACH = 'KhachHang', TAB_SUKIEN = 'SuKien', TAB_CHUNG = 'CaiDatChung';
+var TAB_KHACH = 'KhachHang', TAB_SUKIEN = 'SuKien', TAB_CHUNG = 'CaiDatChung', TAB_TK = 'TaiKhoan';
 var NHOM = { 'Cộng đồng': 'congdong', 'Doanh nhân': 'doanhnhan', 'Học sinh, sinh viên': 'hssv', 'Hội nghị y tế': 'yte' };
 var GAME = { 'Cả hai': 'cahai', 'Đặt stent cứu não': 'stent', 'Bắt dấu hiệu đột quỵ': 'bat' };
 var HOI = { 'Bắt buộc': 2, 'Không bắt buộc': 1, 'Không hỏi': 0 };
 var QUA = { 'Ai chơi cũng có': 0, 'Từ 1 sao': 1, 'Từ 2 sao': 2, 'Đủ 3 sao': 3 };
 var TRUONG = { ten: 'Họ và tên', nam: 'Năm sinh', sdt: 'Số điện thoại', mail: 'Email', dc: 'Địa chỉ', cty: 'Công ty / đơn vị' };
 var DAI = { ten: 60, nam: 4, sdt: 15, mail: 80, dc: 120, cty: 80 };
+/** CTA (lời mời sau khi chơi, dùng chung cho cả hai game): một câu hỏi tư vấn và tối đa hai nút mở link hoặc gọi điện. Để trống thì không hiện. */
+var COT_CTA = ['Câu hỏi tư vấn', 'Nút 1: chữ', 'Nút 1: link', 'Nút 2: chữ', 'Nút 2: link'];
+var CTA_MAU = ['Bạn có muốn được tư vấn khám, tầm soát không?', 'Tìm hiểu về bệnh viện', 'https://sisvietnam.vn', '', ''];
+var COT_TK = ['Tài khoản', 'Mật khẩu', 'Đang dùng', 'Đăng nhập gần nhất', 'Ghi chú'];
+var BAN = '2', PHIEN_GIAY = 21600, SAI_TOI_DA = 5, SAI_CHUNG = 40;
 var DIEM_TOI_DA = 9999, MOI_PHUT = 90;
 
 /* ---------- Trang web ---------- */
 function doGet(e) {
   var q = (e && e.parameter) || {};
-  ghiLinkGoc_();
-  var c = cauHinh_(String(q.sk || ''));
+  caiDat_(); ghiLinkGoc_();
+  var quanTri = q.man === 'quantri', c = quanTri ? { quanTri: true } : cauHinh_(String(q.sk || ''));
   c.may = q.may === 'tablet' ? 'tablet' : 'dienthoai';
   c.manLon = q.man === 'lon';
   var json = JSON.stringify(c).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   var html = HtmlService.createHtmlOutputFromFile('Index').getContent().replace('/*CAU_HINH*/null', function () { return json; });
-  return HtmlService.createHtmlOutput(html).setTitle('Game sức khỏe - S.I.S Cần Thơ')
+  return HtmlService.createHtmlOutput(html).setTitle(quanTri ? 'Quản trị game - S.I.S Cần Thơ' : 'Game sức khỏe - S.I.S Cần Thơ')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
+}
+
+/** Chạy một lần sau mỗi bản mới: thêm cột, tab còn thiếu. Không xóa, không sửa dữ liệu đang có. */
+function caiDat_() {
+  var ps = PropertiesService.getScriptProperties();
+  if (ps.getProperty('ban') === BAN) return;
+  var khoa = LockService.getScriptLock(); if (!khoa.tryLock(8000)) return;
+  try {
+    themCot_(tab_(TAB_KHACH), ['Muốn được tư vấn']);
+    var sk = tab_(TAB_SUKIEN), moi = themCot_(sk, COT_CTA), h = tieuDe_(sk), n = sk.getLastRow();
+    if (moi.length === COT_CTA.length && n > 1) {
+      var ma = sk.getRange(2, h['Mã sự kiện'] + 1, n - 1, 1).getDisplayValues();
+      for (var i = 0; i < ma.length; i++) if (ma[i][0].trim()) sk.getRange(i + 2, h[COT_CTA[0]] + 1, 1, COT_CTA.length).setValues([CTA_MAU]);
+    }
+    var bang = SpreadsheetApp.openById(SHEET_ID);
+    if (!bang.getSheetByName(TAB_TK)) {
+      var tk = bang.insertSheet(TAB_TK);
+      tk.getRange(1, 1, 1, COT_TK.length).setValues([COT_TK]).setFontWeight('bold'); tk.setFrozenRows(1);
+      tk.getRange(2, 1, 50, 2).setNumberFormat('@');
+      tk.getRange(2, 5).setValue('Mỗi admin một dòng: gõ tài khoản, mật khẩu từ 8 ký tự, cột Đang dùng gõ Có. Mật khẩu tự đổi thành chuỗi mã hóa sau lần đăng nhập đầu. Quên thì gõ mật khẩu mới đè lên. Muốn khóa thì đổi thành Không.');
+      tk.setColumnWidth(5, 420);
+    }
+    ps.setProperty('ban', BAN);
+  } catch (loi) { console.error(loi); } finally { khoa.releaseLock(); }
+}
+/** Thêm các cột chưa có vào cuối bảng, trả danh sách cột vừa thêm. */
+function themCot_(sh, ds) {
+  var h = tieuDe_(sh), moi = ds.filter(function (t) { return h[t] === undefined; }), cuoi = sh.getLastColumn();
+  if (!moi.length) return moi;
+  var thieu = cuoi + moi.length - sh.getMaxColumns(); if (thieu > 0) sh.insertColumnsAfter(sh.getMaxColumns(), thieu);
+  sh.getRange(1, cuoi + 1, 1, moi.length).setValues([moi]).setFontWeight('bold');
+  return moi;
 }
 
 /** Lần đầu mở trang: tự ghi link gốc vào CaiDatChung để cột link trong SuKien hiện ra. */
@@ -54,33 +91,51 @@ function cauHinh_(ma) {
     var m = ds[i][h['Mã sự kiện']].trim();
     if (m && (ma ? m.toLowerCase() === ma.trim().toLowerCase() : ds[i][h['Đang mở']] === 'Có')) dong = ds[i];
   }
-  var chung = {}; tab_(TAB_CHUNG).getDataRange().getDisplayValues().forEach(function (r) { chung[r[0].trim()] = r[1].trim(); });
-  c = { slogan: chung['Slogan'] || '', hotline: chung['Hotline'] || '', zalo: chung['Link Zalo OA'] || '', fanpage: chung['Link Fanpage'] || '' };
-  if (/^#[0-9a-f]{6}$/i.test(chung['Màu chủ đạo'] || '')) c.mau = chung['Màu chủ đạo'];
+  c = chung_();
   if (!dong || dong[h['Đang mở']] !== 'Có') c.dong = true;
-  else {
-    var o = function (t) { return dong[h[t]].trim(); };
-    c.ma = o('Mã sự kiện'); c.suKien = o('Tên sự kiện'); c.nhom = NHOM[o('Nhóm khách')] || 'congdong'; c.game = GAME[o('Game')] || 'cahai';
-    c.truong = {}; for (var t in TRUONG) { var v = HOI[o('Hỏi ' + TRUONG[t])]; c.truong[t] = v === undefined ? 0 : v; }
-    c.truong.ten = 2;
-    c.qua = o('Tên quà') || 'Quà tặng tại quầy'; c.dieuKien = QUA[o('Ai được nhận quà')]; if (c.dieuKien === undefined) c.dieuKien = 1;
-    c.theo = o('Mời Zalo, Fanpage') === 'Không' ? 0 : 1;
-    c.link = (chung['Link gốc'] || '') + '?sk=' + encodeURIComponent(c.ma);
-  }
+  else { var s = docSuKien_(h, dong); for (var x in s) if (x !== 'mo') c[x] = s[x]; c.link = c.goc + '?sk=' + encodeURIComponent(c.ma); }
+  delete c.goc;
   kho.put(k, JSON.stringify(c), 60);
   return c;
 }
 
+function chung_() {
+  var chung = {}; tab_(TAB_CHUNG).getDataRange().getDisplayValues().forEach(function (r) { chung[r[0].trim()] = r[1].trim(); });
+  var c = { goc: chung['Link gốc'] || '', slogan: chung['Slogan'] || '', hotline: chung['Hotline'] || '', zalo: chung['Link Zalo OA'] || '', fanpage: chung['Link Fanpage'] || '' };
+  if (/^#[0-9a-f]{6}$/i.test(chung['Màu chủ đạo'] || '')) c.mau = chung['Màu chủ đạo'];
+  return c;
+}
+/** Đổi một dòng của tab SuKien thành cấu hình cho trang. */
+function docSuKien_(h, dong) {
+  var o = function (t) { return h[t] === undefined ? '' : dong[h[t]].trim(); }, c = { ma: o('Mã sự kiện'), suKien: o('Tên sự kiện'), mo: o('Đang mở') === 'Có' };
+  c.nhom = NHOM[o('Nhóm khách')] || 'congdong'; c.game = GAME[o('Game')] || 'cahai';
+  c.truong = {}; for (var t in TRUONG) { var v = HOI[o('Hỏi ' + TRUONG[t])]; c.truong[t] = v === undefined ? 0 : v; }
+  c.truong.ten = 2;
+  c.qua = o('Tên quà') || 'Quà tặng tại quầy'; c.dieuKien = QUA[o('Ai được nhận quà')]; if (c.dieuKien === undefined) c.dieuKien = 1;
+  c.theo = o('Mời Zalo, Fanpage') === 'Không' ? 0 : 1;
+  c.hoiTV = o(COT_CTA[0]); c.nut1 = o(COT_CTA[1]); c.link1 = o(COT_CTA[2]); c.nut2 = o(COT_CTA[3]); c.link2 = o(COT_CTA[4]);
+  return c;
+}
+
 /* ---------- Ghi khách ---------- */
-/** Trang gửi lên { id, sk, ma, d: {ten, nam, sdt, mail, dc, cty}, quan: [], game, diem, sao, dongY }. Trả { ok, ma } hoặc { loi, thuLai, trung }.
+/** Trang gửi lên { id, sk, ma, d: {ten, nam, sdt, mail, dc, cty}, quan: [], tuVan: 1 | 0 | '', game, diem, sao, dongY }. Trả { ok, ma } hoặc { loi, thuLai, trung }.
  *  Mỗi số điện thoại chỉ được ghi một lần trong một sự kiện. Sự kiện không hỏi số thì không giới hạn. */
 function guiKhach(p) {
+  try { return ghiKhach_(p); }
+  catch (loi) { // Sheet lỗi: máy khách giữ lại và tự gửi lại, trang quản trị hiện lỗi
+    console.error(loi);
+    try { PropertiesService.getScriptProperties().setProperty('loiGhi', new Date().toISOString() + '|' + chu_(loi && loi.message, 200)); } catch (e) {}
+    return { loi: 'Chưa ghi được vào Google Sheet.', thuLai: true };
+  }
+}
+function ghiKhach_(p) {
   p = p || {};
   var c = cauHinh_(chu_(p.sk, 40)), id = chu_(p.id, 40), d = {}, t;
   if (!/^[\w-]{8,40}$/.test(id)) return { loi: 'Dữ liệu gửi lên chưa đúng. Bạn tải lại trang giúp mình.' };
   if (c.dong && !p.cho) return { loi: 'Sự kiện này đã đóng.' };
   if (p.dongY !== true) return { loi: 'Bạn cần đánh dấu đồng ý để gửi.' };
-  var truong = c.truong || {};
+  var truong = c.truong || {}, muon = (c.hoiTV || c.dong) && (p.tuVan === 1 || p.tuVan === 0) ? (p.tuVan ? 'Có' : 'Không') : '';
+  if (muon === 'Có' && !c.dong) { var tr = {}; for (t in truong) tr[t] = truong[t]; tr.sdt = 2; truong = tr; } // muốn gọi tư vấn thì phải có số
   for (t in TRUONG) {
     d[t] = c.dong || truong[t] ? chu_((p.d || {})[t], DAI[t]) : '';
     if (truong[t] === 2 && !d[t]) return { loi: 'Bạn chưa nhập ' + TRUONG[t].toLowerCase() + '.' };
@@ -110,7 +165,7 @@ function guiKhach(p) {
     var moi = {
       'Thời gian': new Date(so_(p.luc, 1e14) > 1.7e12 && so_(p.luc, 1e14) <= Date.now() ? +p.luc : Date.now()), 'Sự kiện': ten, 'Nhóm khách': tenNhom_(c.nhom),
       'Nội dung quan tâm': (Array.isArray(p.quan) ? p.quan : []).slice(0, 6).map(function (x) { return chu_(x, 40); }).join(', '),
-      'Game': tenGame_(p.game), 'Điểm': diem, 'Mã quà': ma, 'Đã nhận quà': false, 'Mã gửi': id };
+      'Game': tenGame_(p.game), 'Điểm': diem, 'Mã quà': ma, 'Đã nhận quà': false, 'Mã gửi': id, 'Muốn được tư vấn': muon };
     for (t in TRUONG) moi[TRUONG[t]] = d[t];
     var dong = []; for (var j = 0; j < sh.getLastColumn(); j++) dong.push('');
     for (t in moi) if (h[t] !== undefined) dong[h[t]] = typeof moi[t] === 'string' ? anToan_(moi[t]) : moi[t];
@@ -136,11 +191,109 @@ function bangXepHang(sk) {
   return ds;
 }
 
+/* ---------- Trang quản trị: link /exec?man=quantri ---------- */
+/** Trả { ok, phien, ten } hoặc { loi }. Sai quá SAI_TOI_DA lần thì tài khoản đó phải chờ 10 phút. */
+function dangNhap(tk, mk) {
+  tk = chu_(tk, 40).toLowerCase(); mk = typeof mk === 'string' ? mk.slice(0, 100) : '';
+  var kho = CacheService.getScriptCache(), k = 'sai_' + tk, sai = +(kho.get(k) || 0), chung = +(kho.get('sai*') || 0);
+  if (sai >= SAI_TOI_DA || chung >= SAI_CHUNG) return { loi: 'Sai nhiều lần quá. Bạn chờ 10 phút rồi thử lại.' };
+  var khoa = LockService.getScriptLock(); if (!khoa.tryLock(8000)) return { loi: 'Máy chủ đang bận, bạn thử lại nhé.' };
+  try {
+    maHoaMatKhau_();
+    var o = timTK_(tk);
+    if (!tk || !mk || !o || !dungMK_(mk, o.mk)) {
+      kho.put(k, String(sai + 1), 600); kho.put('sai*', String(chung + 1), 600);
+      return { loi: o && o.mk && o.mk.indexOf('ma$') !== 0 ? 'Mật khẩu đặt trong Sheet cần từ 8 ký tự. Bạn nhờ chủ Sheet đặt lại.' : 'Tài khoản hoặc mật khẩu chưa đúng.' };
+    }
+    kho.remove(k);
+    var phien = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    kho.put('ph_' + phien, JSON.stringify({ tk: tk, dau: o.mk.slice(-16) }), PHIEN_GIAY);
+    if (o.h[COT_TK[3]] !== undefined) o.sh.getRange(o.dong, o.h[COT_TK[3]] + 1).setValue(new Date());
+    return { ok: true, phien: phien, ten: o.ten };
+  } finally { khoa.releaseLock(); }
+}
+function thoatQuanTri(phien) { CacheService.getScriptCache().remove('ph_' + chu_(phien, 80)); return { ok: true }; }
+/** Đổi mật khẩu gõ tay trong tab TaiKhoan thành chuỗi mã hóa (không đọc ngược lại được). */
+function maHoaMatKhau_() {
+  var sh = tab_(TAB_TK), h = tieuDe_(sh), n = sh.getLastRow(); if (n < 2) return;
+  var ds = sh.getRange(2, h['Mật khẩu'] + 1, n - 1, 1).getDisplayValues();
+  for (var i = 0; i < ds.length; i++) { var v = ds[i][0]; if (v.length >= 8 && v.indexOf('ma$') !== 0) { var muoi = Utilities.getUuid().replace(/-/g, ''); sh.getRange(i + 2, h['Mật khẩu'] + 1).setValue('ma$' + muoi + '$' + bam_(v, muoi)); } }
+}
+function bam_(mk, muoi) {
+  var v = muoi + mk;
+  for (var i = 0; i < 300; i++) v = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, muoi + v, Utilities.Charset.UTF_8));
+  return v;
+}
+function dungMK_(mk, luu) { var a = luu.split('$'); return a.length === 3 && a[0] === 'ma' && bam_(mk, a[1]) === a[2]; }
+function timTK_(tk) {
+  var sh = tab_(TAB_TK), h = tieuDe_(sh), ds = sh.getDataRange().getDisplayValues();
+  for (var i = 1; i < ds.length; i++) if (ds[i][h['Tài khoản']].trim().toLowerCase() === tk && ds[i][h['Đang dùng']].trim().toLowerCase() === 'có') return { sh: sh, h: h, dong: i + 1, ten: ds[i][h['Tài khoản']].trim(), mk: ds[i][h['Mật khẩu']] };
+  return null;
+}
+/** Phiên còn hạn, tài khoản vẫn đang dùng và chưa đổi mật khẩu. */
+function dungPhien_(phien) {
+  phien = chu_(phien, 80); var v = /^[0-9a-f]{64}$/.test(phien) && CacheService.getScriptCache().get('ph_' + phien); if (!v) return null;
+  v = JSON.parse(v); var o = timTK_(v.tk); return o && o.mk.slice(-16) === v.dau ? o : null;
+}
+var HET_PHIEN = { hetPhien: true, loi: 'Hết phiên đăng nhập. Bạn đăng nhập lại nhé.' };
+/** Danh sách sự kiện, cài đặt chung và tình trạng ghi Sheet. Không trả thông tin cá nhân của khách. */
+function taiQuanTri(phien) {
+  if (!dungPhien_(phien)) return HET_PHIEN;
+  var sh = tab_(TAB_SUKIEN), h = tieuDe_(sh), dem = demKhach_(), c = chung_(), ds = [];
+  sh.getDataRange().getDisplayValues().slice(1).forEach(function (r) { if (!r[h['Mã sự kiện']].trim()) return; var s = docSuKien_(h, r), d = dem[s.suKien] || [0, '']; s.soKhach = d[0]; s.ganNhat = d[1]; ds.push(s); });
+  var l = String(PropertiesService.getScriptProperties().getProperty('loiGhi') || '').split('|');
+  return { ok: true, chung: c, suKien: ds, ctaMau: CTA_MAU, loiGhi: l[1] ? { luc: l[0], loi: l.slice(1).join('|') } : null };
+}
+function demKhach_() {
+  var sh = tab_(TAB_KHACH), h = tieuDe_(sh), n = sh.getLastRow(), dem = {}; if (n < 2) return dem;
+  sh.getRange(2, 1, n - 1, sh.getLastColumn()).getDisplayValues().forEach(function (r) { var t = r[h['Sự kiện']]; if (!t) return; if (!dem[t]) dem[t] = [0, '']; dem[t][0]++; dem[t][1] = r[h['Thời gian']]; });
+  return dem;
+}
+/** Lưu một sự kiện và cài đặt chung. moi = true: thêm sự kiện mới. */
+function luuQuanTri(phien, p) {
+  if (!dungPhien_(phien)) return HET_PHIEN;
+  p = p || {}; var s = p.suKien || {}, g = p.chung || {}, t, ma = chu_(s.ma, 30), ten = chu_(s.suKien, 60), loi = '';
+  var nguoc = function (o, v) { for (var x in o) if (o[x] === v) return x; return null; };
+  if (!/^[a-z0-9_-]{2,30}$/i.test(ma)) loi = 'Mã sự kiện viết liền không dấu, từ 2 đến 30 ký tự, ví dụ hoinghi0301.';
+  else if (!ten) loi = 'Bạn chưa nhập tên sự kiện.';
+  var link = function (v, goiDuoc) { v = chu_(v, 300); if (!v) return ''; if (/^https:\/\/[^\s"<>]+$/i.test(v)) return v; if (goiDuoc && /^[\d\s.+]{4,16}$/.test(v)) return v; loi = loi || 'Link "' + v.slice(0, 40) + '" chưa đúng. Link cần bắt đầu bằng https://' + (goiDuoc ? ', hoặc nhập số điện thoại.' : '.'); return ''; };
+  var o = { 'Mã sự kiện': ma, 'Tên sự kiện': ten, 'Đang mở': s.mo ? 'Có' : 'Không', 'Nhóm khách': nguoc(NHOM, s.nhom), 'Game': nguoc(GAME, s.game), 'Tên quà': chu_(s.qua, 60), 'Ai được nhận quà': nguoc(QUA, s.dieuKien), 'Mời Zalo, Fanpage': s.theo ? 'Có' : 'Không' };
+  for (t in TRUONG) o['Hỏi ' + TRUONG[t]] = t === 'ten' ? 'Bắt buộc' : nguoc(HOI, (s.truong || {})[t]);
+  o[COT_CTA[0]] = chu_(s.hoiTV, 100); o[COT_CTA[1]] = chu_(s.nut1, 40); o[COT_CTA[2]] = link(s.link1, true); o[COT_CTA[3]] = chu_(s.nut2, 40); o[COT_CTA[4]] = link(s.link2, true);
+  if (!loi) for (t = 1; t < 5; t += 2) if (Boolean(o[COT_CTA[t]]) !== Boolean(o[COT_CTA[t + 1]])) loi = 'Nút ' + (t + 1) / 2 + ' cần đủ cả chữ và link, hoặc để trống cả hai.';
+  for (t in o) if (o[t] === null) loi = loi || 'Mục "' + t + '" chưa đúng.';
+  var chung = { 'Slogan': chu_(g.slogan, 60), 'Hotline': chu_(g.hotline, 20), 'Link Zalo OA': link(g.zalo), 'Link Fanpage': link(g.fanpage), 'Màu chủ đạo': chu_(g.mau, 7) };
+  if (!/^#[0-9a-f]{6}$/i.test(chung['Màu chủ đạo'])) loi = loi || 'Màu chủ đạo chưa đúng.';
+  if (loi) return { loi: loi };
+  var khoa = LockService.getScriptLock(); if (!khoa.tryLock(8000)) return { loi: 'Máy chủ đang bận, bạn bấm Lưu lại nhé.' };
+  try {
+    var sh = tab_(TAB_SUKIEN), h = tieuDe_(sh), ds = sh.getDataRange().getDisplayValues(), dong = 0, trong = 0, i;
+    for (i = 1; i < ds.length; i++) {
+      var m = ds[i][h['Mã sự kiện']].trim().toLowerCase(), n = ds[i][h['Tên sự kiện']].trim();
+      if (!m && !n) { trong = trong || i + 1; continue; }
+      if (m === ma.toLowerCase()) { if (p.moi) return { loi: 'Mã "' + ma + '" đã có. Bạn đặt mã khác nhé.' }; dong = i + 1; if (n !== ten && demKhach_()[n]) return { loi: 'Sự kiện "' + n + '" đã có khách nên không đổi tên được. Bạn thêm sự kiện mới nhé.' }; }
+      else if (n === ten) return { loi: 'Đã có sự kiện khác tên này. Bạn đặt tên khác nhé.' };
+    }
+    if (!p.moi && !dong) return { loi: 'Không thấy sự kiện này trong Sheet nữa. Bạn tải lại trang nhé.' };
+    if (!dong) { dong = trong || ds.length + 1; if (dong > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 20); }
+    if (!p.moi) delete o['Mã sự kiện'];
+    for (t in o) if (h[t] !== undefined) sh.getRange(dong, h[t] + 1).setValue(giuChu_(o[t]));
+    var sc = tab_(TAB_CHUNG), v = sc.getDataRange().getDisplayValues();
+    for (i = 0; i < v.length; i++) { t = v[i][0].trim(); if (chung[t] === undefined) continue; if (v[i][1] !== chung[t]) sc.getRange(i + 1, 2).setValue(giuChu_(chung[t])); delete chung[t]; }
+    for (t in chung) { i = sc.getLastRow() + 1; sc.getRange(i, 1).setValue(t); sc.getRange(i, 2).setValue(giuChu_(chung[t])); } // dòng cài đặt bị thiếu thì thêm lại
+    SpreadsheetApp.flush();
+    CacheService.getScriptCache().removeAll(['ch_', 'ch_' + ma]);
+  } finally { khoa.releaseLock(); }
+  return taiQuanTri(phien);
+}
+
 /* ---------- Tiện ích ---------- */
 function chu_(v, dai) { return String(v === undefined || v === null || typeof v === 'object' ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, dai); }
 function so_(v, max) { v = Math.round(Number(v)); return v > 0 ? Math.min(v, max) : 0; }
 /** Chữ bắt đầu bằng = + - @ bị Sheet hiểu là công thức: thêm dấu ' để luôn là chữ. */
 function anToan_(v) { return /^[=+\-@']/.test(v) ? "'" + v : v; }
+/** Như trên, thêm cả chữ bắt đầu bằng số (mã 0301, số điện thoại) để Sheet không bỏ mất số 0 đầu. */
+function giuChu_(v) { return /^\d/.test(v) ? "'" + v : anToan_(v); }
 /** So 9 số cuối, để 0901..., +84901... hay số bị Sheet bỏ mất số 0 đầu vẫn là một. */
 function soGon_(s) { return String(s).replace(/\D/g, '').slice(-9); }
 function tenGon_(s) { var a = String(s).trim().split(/\s+/); return a.length > 1 ? a[a.length - 1].slice(0, 12) + ' ' + a[0].charAt(0).toUpperCase() + '.' : a[0].slice(0, 12); }
